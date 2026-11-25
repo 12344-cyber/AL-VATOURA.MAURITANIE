@@ -1,1070 +1,1936 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>نظام إنشاء الفواتير التجارية - موريتانيا</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
-    <style>
-        :root {
-            --primary-color: #2c5f2d;
-            --secondary-color: #97bc62;
-            --accent-color: #f0f7ee;
-            --text-color: #333;
-            --light-color: #f8f9fa;
-            --danger-color: #e74c3c;
-            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-        }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-        
-        body {
-            background-color: #f5f5f5;
-            color: var(--text-color);
-            line-height: 1.6;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-        
-        header {
-            background: linear-gradient(to right, var(--primary-color), var(--secondary-color));
-            color: white;
-            padding: 15px 0;
-            text-align: center;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: var(--shadow);
-        }
-        
-        .app-title {
-            font-size: 1.8rem;
-            margin-bottom: 10px;
-        }
-        
-        .tabs {
-            display: flex;
-            background-color: white;
-            border-radius: 8px;
-            overflow: hidden;
-            margin-bottom: 20px;
-            box-shadow: var(--shadow);
-        }
-        
-        .tab {
-            flex: 1;
-            padding: 15px;
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-weight: bold;
-        }
-        
-        .tab.active {
-            background-color: var(--primary-color);
-            color: white;
-        }
-        
-        .tab-content {
-            display: none;
-            background-color: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: var(--shadow);
-            margin-bottom: 20px;
-        }
-        
-        .tab-content.active {
-            display: block;
-        }
-        
-        .form-group {
-            margin-bottom: 15px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        
-        input, select {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 16px;
-        }
-        
-        .invoice-type {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-        
-        .invoice-type label {
-            flex: 1;
-            text-align: center;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        
-        .invoice-type input:checked + label {
-            background-color: var(--primary-color);
-            color: white;
-            border-color: var(--primary-color);
-        }
-        
-        .products-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-        }
-        
-        .products-table th, .products-table td {
-            border: 1px solid #ddd;
-            padding: 10px;
-            text-align: center;
-        }
-        
-        .products-table th {
-            background-color: var(--accent-color);
-        }
-        
-        .delete-btn {
-            background-color: var(--danger-color);
-            color: white;
-            border: none;
-            padding: 5px 10px;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        
-        .add-product-btn {
-            background-color: var(--secondary-color);
-            color: white;
-            border: none;
-            padding: 10px 15px;
-            border-radius: 4px;
-            cursor: pointer;
-            display: block;
-            margin: 0 auto 20px;
-        }
-        
-        .action-buttons {
-            display: flex;
-            gap: 10px;
-            justify-content: center;
-            margin-top: 20px;
-        }
-        
-        .btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 4px;
-            cursor: pointer;
-            font-size: 16px;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: all 0.3s;
-        }
-        
-        .btn-primary {
-            background-color: var(--primary-color);
-            color: white;
-        }
-        
-        .btn-secondary {
-            background-color: var(--secondary-color);
-            color: white;
-        }
-        
-        .btn-success {
-            background-color: #28a745;
-            color: white;
-        }
-        
-        .invoice-preview {
-            background-color: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: var(--shadow);
-            margin-bottom: 20px;
-        }
-        
-        .invoice-header {
-            text-align: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 2px solid var(--primary-color);
-        }
-        
-        .invoice-details {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-            margin-bottom: 20px;
-        }
-        
-        .invoice-summary {
-            margin-top: 20px;
-            text-align: left;
-            font-weight: bold;
-            font-size: 18px;
-        }
-        
-        .credit-note {
-            margin-top: 15px;
-            padding: 10px;
-            background-color: #fff3cd;
-            border: 1px solid #ffeaa7;
-            border-radius: 4px;
-            text-align: center;
-            font-weight: bold;
-        }
-        
-        .thank-you {
-            margin-top: 20px;
-            text-align: center;
-            font-weight: bold;
-            font-size: 18px;
-            color: var(--primary-color);
-        }
-        
-        .debts-list {
-            list-style: none;
-        }
-        
-        .debt-item {
-            background-color: var(--light-color);
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 10px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .debt-paid {
-            background-color: #d4edda;
-        }
-        
-        .paid-indicator {
-            color: #28a745;
-            font-weight: bold;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-        
-        .calculator {
-            background-color: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: var(--shadow);
-            margin-bottom: 20px;
-        }
-        
-        .calc-display {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 4px;
-            text-align: right;
-            font-size: 24px;
-            margin-bottom: 15px;
-            border: 1px solid #ddd;
-        }
-        
-        .calc-buttons {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-        }
-        
-        .calc-btn {
-            padding: 15px;
-            font-size: 18px;
-            border: 1px solid #ddd;
-            background-color: white;
-            border-radius: 4px;
-            cursor: pointer;
-        }
-        
-        .calc-btn.operator {
-            background-color: var(--accent-color);
-        }
-        
-        .calc-btn.equals {
-            background-color: var(--primary-color);
-            color: white;
-        }
-        
-        footer {
-            text-align: center;
-            padding: 20px;
-            background-color: var(--primary-color);
-            color: white;
-            border-radius: 8px;
-            margin-top: 20px;
-        }
-        
-        .contact-info {
-            margin-top: 10px;
-        }
-        
-        /* نمط الحماية بكلمة السر */
-        #passwordProtection {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background-color: rgba(0, 0, 0, 0.8);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 1000;
-        }
-        
-        .password-modal {
-            background-color: white;
-            padding: 30px;
-            border-radius: 8px;
-            width: 90%;
-            max-width: 400px;
-            text-align: center;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
-        }
-        
-        .password-modal h2 {
-            margin-bottom: 20px;
-            color: var(--primary-color);
-        }
-        
-        .password-modal input {
-            margin-bottom: 15px;
-            text-align: center;
-            font-size: 18px;
-            letter-spacing: 2px;
-        }
-        
-        .password-modal .btn {
-            width: 100%;
-            justify-content: center;
-        }
-        
-        .error-message {
-            color: var(--danger-color);
-            margin-top: 10px;
-            display: none;
-        }
-        
-        @media (max-width: 768px) {
-            .invoice-details {
-                grid-template-columns: 1fr;
-            }
-            
-            .action-buttons {
-                flex-direction: column;
-            }
-        }
-    </style>
-</head>
-<body>
-    <!-- طبقة حماية كلمة السر -->
-    <div id="passwordProtection">
-        <div class="password-modal">
-            <h2>نظام الفواتير المحمي</h2>
-            <p>يرجى إدخال كلمة السر للوصول إلى النظام</p>
-            <input type="password" id="passwordInput" placeholder="أدخل كلمة السر">
-            <button class="btn btn-primary" id="submitPassword">دخول</button>
-            <p class="error-message" id="passwordError">كلمة السر غير صحيحة، يرجى المحاولة مرة أخرى</p>
-        </div>
-    </div>
-    
-    <div class="container" id="appContent" style="display: none;">
-        <header>
-            <h1 class="app-title">نظام إنشاء الفواتير التجارية - موريتانيا</h1>
-            <p>نظام متكامل لإدارة الفواتير والديون</p>
-        </header>
-        
-        <div class="tabs">
-            <div class="tab active" data-tab="create-invoice">إنشاء فاتورة</div>
-            <div class="tab" data-tab="debts-management">إدارة الديون</div>
-            <div class="tab" data-tab="calculator">الحاسبة</div>
-        </div>
-        
-        <!-- إنشاء فاتورة -->
-        <div class="tab-content active" id="create-invoice">
-            <h2>إنشاء فاتورة جديدة</h2>
-            
-            <div class="invoice-type">
-                <input type="radio" id="cash" name="invoiceType" value="نقدي" checked>
-                <label for="cash">نقدي</label>
-                
-                <input type="radio" id="credit" name="invoiceType" value="دين">
-                <label for="credit">دين</label>
-            </div>
-            
-            <div class="form-group">
-                <label for="storeName">اسم المحل</label>
-                <input type="text" id="storeName" placeholder="أدخل اسم المحل">
-            </div>
-            
-            <div class="form-group">
-                <label for="storeAddress">عنوان المحل</label>
-                <input type="text" id="storeAddress" placeholder="أدخل عنوان المحل">
-            </div>
-            
-            <div class="form-group">
-                <label for="storePhone">رقم هاتف المحل</label>
-                <input type="text" id="storePhone" placeholder="أدخل رقم هاتف المحل">
-            </div>
-            
-            <div class="form-group">
-                <label for="customerName">اسم الزبون</label>
-                <input type="text" id="customerName" placeholder="أدخل اسم الزبون">
-            </div>
-            
-            <div class="form-group">
-                <label for="customerPhone">رقم هاتف الزبون</label>
-                <input type="text" id="customerPhone" placeholder="أدخل رقم هاتف الزبون">
-            </div>
-            
-            <div class="form-group">
-                <label for="invoiceDate">تاريخ الفاتورة</label>
-                <input type="date" id="invoiceDate">
-            </div>
-            
-            <h3>المنتجات</h3>
-            <table class="products-table">
-                <thead>
-                    <tr>
-                        <th>اسم المنتج</th>
-                        <th>السعر (أوقية)</th>
-                        <th>الكمية</th>
-                        <th>المجموع (أوقية)</th>
-                        <th>حذف</th>
-                    </tr>
-                </thead>
-                <tbody id="productsTableBody">
-                    <tr>
-                        <td><input type="text" class="product-name" placeholder="اسم المنتج"></td>
-                        <td><input type="number" class="product-price" placeholder="السعر" min="0"></td>
-                        <td><input type="number" class="product-quantity" placeholder="الكمية" min="1" value="1"></td>
-                        <td class="product-total">0</td>
-                        <td><button class="delete-btn"><i class="fas fa-trash"></i></button></td>
-                    </tr>
-                </tbody>
-            </table>
-            
-            <button class="add-product-btn" id="addProductBtn">
-                <i class="fas fa-plus"></i> إضافة منتج آخر
-            </button>
-            
-            <div class="action-buttons">
-                <button class="btn btn-primary" id="createInvoiceBtn">
-                    <i class="fas fa-file-invoice"></i> إنشاء الفاتورة
-                </button>
-                <button class="btn btn-secondary" id="previewInvoiceBtn">
-                    <i class="fas fa-eye"></i> معاينة الفاتورة
-                </button>
-            </div>
-        </div>
-        
-        <!-- معاينة الفاتورة -->
-        <div class="tab-content" id="invoice-preview">
-            <div class="invoice-preview" id="invoicePreview">
-                <div class="invoice-header">
-                    <h2 id="previewStoreName">اسم المحل</h2>
-                    <p id="previewStoreAddress">عنوان المحل</p>
-                    <p id="previewStorePhone">رقم هاتف المحل</p>
-                </div>
-                
-                <div class="invoice-details">
-                    <div>
-                        <p><strong>اسم الزبون:</strong> <span id="previewCustomerName">اسم الزبون</span></p>
-                        <p><strong>رقم هاتف الزبون:</strong> <span id="previewCustomerPhone">رقم هاتف الزبون</span></p>
-                    </div>
-                    <div>
-                        <p><strong>تاريخ الفاتورة:</strong> <span id="previewInvoiceDate">تاريخ الفاتورة</span></p>
-                        <p><strong>نوع الفاتورة:</strong> <span id="previewInvoiceType">نوع الفاتورة</span></p>
-                    </div>
-                </div>
-                
-                <table class="products-table">
-                    <thead>
-                        <tr>
-                            <th>اسم المنتج</th>
-                            <th>السعر</th>
-                            <th>الكمية</th>
-                            <th>المجموع</th>
-                        </tr>
-                    </thead>
-                    <tbody id="previewProductsTableBody">
-                        <!-- سيتم ملؤها بالبيانات -->
-                    </tbody>
-                </table>
-                
-                <div class="invoice-summary">
-                    <p>المجموع الكلي: <span id="previewTotalAmount">0</span> أوقية</p>
-                    <p>طريقة الدفع: <span id="previewPaymentMethod">نقدي</span></p>
-                </div>
-                
-                <!-- ملاحظة الفواتير الدين -->
-                <div class="credit-note" id="creditNote" style="display: none;">
-                    ملاحظة: هذه الفاتورة دين يرجى السداد في أقرب وقت
-                </div>
-                
-                <!-- رسالة الشكر -->
-                <div class="thank-you">
-                    شكراً لتعاملكم معنا
-                </div>
-            </div>
-            
-            <div class="action-buttons">
-                <button class="btn btn-primary" id="saveInvoiceBtn">
-                    <i class="fas fa-save"></i> حفظ الفاتورة
-                </button>
-                <button class="btn btn-secondary" id="shareInvoiceBtn">
-                    <i class="fas fa-share"></i> مشاركة الفاتورة
-                </button>
-                <button class="btn btn-success" id="backToCreateBtn">
-                    <i class="fas fa-arrow-left"></i> العودة للإنشاء
-                </button>
-            </div>
-        </div>
-        
-        <!-- إدارة الديون -->
-        <div class="tab-content" id="debts-management">
-            <h2>إدارة الديون</h2>
-            <p>قائمة بجميع الفواتير غير المسددة</p>
-            
-            <ul class="debts-list" id="debtsList">
-                <!-- سيتم ملؤها بالبيانات -->
-            </ul>
-        </div>
-        
-        <!-- الحاسبة -->
-        <div class="tab-content" id="calculator">
-            <h2>الحاسبة الدقيقة</h2>
-            
-            <div class="calculator">
-                <div class="calc-display" id="calcDisplay">0</div>
-                <div class="calc-buttons">
-                    <button class="calc-btn" data-value="C">C</button>
-                    <button class="calc-btn" data-value="CE">CE</button>
-                    <button class="calc-btn operator" data-value="/">÷</button>
-                    <button class="calc-btn operator" data-value="*">×</button>
-                    
-                    <button class="calc-btn" data-value="7">7</button>
-                    <button class="calc-btn" data-value="8">8</button>
-                    <button class="calc-btn" data-value="9">9</button>
-                    <button class="calc-btn operator" data-value="-">-</button>
-                    
-                    <button class="calc-btn" data-value="4">4</button>
-                    <button class="calc-btn" data-value="5">5</button>
-                    <button class="calc-btn" data-value="6">6</button>
-                    <button class="calc-btn operator" data-value="+">+</button>
-                    
-                    <button class="calc-btn" data-value="1">1</button>
-                    <button class="calc-btn" data-value="2">2</button>
-                    <button class="calc-btn" data-value="3">3</button>
-                    <button class="calc-btn equals" data-value="=" rowspan="2">=</button>
-                    
-                    <button class="calc-btn" data-value="0" colspan="2">0</button>
-                    <button class="calc-btn" data-value=".">.</button>
-                </div>
-            </div>
-        </div>
-        
-        <footer>
-            <h3>للتواصل معنا</h3>
-            <p>تصميم أج أجمار</p>
-            <div class="contact-info">
-                <p><i class="fab fa-whatsapp"></i> الواتساب: 26361821</p>
-                <p><i class="fas fa-envelope"></i> البريد الإلكتروني: Ajeajmar66@gmail.com</p>
-            </div>
-        </footer>
-    </div>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>al-Sirr al-Jalīl — The Well-Guarded Jewels · حسبنا الله ونعم الوكيل</title>
+<meta name="description" content="A verified digital edition of al-Sirr al-Jalīl, the treatise on Ḥasbunallāhu wa-niʿma al-wakīl attributed to Imām Abū al-Ḥasan al-Shādhilī — every wafq rebuilt and balanced, the full licit program, a living wird counter, and a printable talismanic plate.">
+<meta property="og:title" content="al-Sirr al-Jalīl — The Well-Guarded Jewels">
+<meta property="og:description" content="Every square verified. Every count proven. The sword stays in the scabbard.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://sirraljlil.com/">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="https://sirraljlil.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://sirraljlil.com/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0806'/%3E%3Cg stroke='%23e8b84f' stroke-width='2' fill='none'%3E%3Crect x='12' y='12' width='40' height='40'/%3E%3Cline x1='25.3' y1='12' x2='25.3' y2='52'/%3E%3Cline x1='38.6' y1='12' x2='38.6' y2='52'/%3E%3Cline x1='12' y1='25.3' x2='52' y2='25.3'/%3E%3Cline x1='12' y1='38.6' x2='52' y2='38.6'/%3E%3C/g%3E%3Crect x='26.5' y='26.5' width='11' height='11' fill='%23e8b84f'/%3E%3C/svg%3E">
+<meta name="twitter:title" content="al-Sirr al-Jalīl — The Well-Guarded Jewels">
+<meta name="twitter:description" content="A verified digital edition of al-Sirr al-Jalīl: every wafq rebuilt and balanced, a live planetary-hours clock keyed to your own horizon, a wird counter, and a printable talismanic plate.">
+<meta name="keywords" content="al-Sirr al-Jalil, Imam Shadhili, abjad calculator, awfaq, magic squares, planetary hours, wird counter, Islamic numerology, Hasbunallahu wa nimal wakil">
+<link rel="canonical" href="https://sirraljlil.com/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"al-Sirr al-Jalīl — The Well-Guarded Jewels","url":"https://sirraljlil.com/","description":"A verified digital edition of al-Sirr al-Jalīl attributed to Imām Abū al-Ḥasan al-Shādhilī, with a location-aware planetary hours clock, verified awfaq, a wird counter, and a printable talismanic plate.","inLanguage":["en","ar"]}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:ital@0;1&family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:wght@400;500;600&family=Spectral:wght@300;400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0806; --bg2:#151007; --panel:#00000044;
+  --cream:#ece6d8; --bright:#f0ead9; --dim:#ffffff99; --faint:#ffffff66;
+  --ember:#e8734f; --gold:#e8b84f; --brass:#c9a35c; --sage:#5fc9a8; --green:#8fce7f; --warn:#e86a52;
+  --ink:#2a1f14; --madder:#8c2f1b; --goldink:#8a6a24; --parch:#f2e7cd;
+  --ar:'Amiri','Scheherazade New',serif; --disp:'Cormorant Garamond',Georgia,serif;
+  --body:'Spectral',Georgia,serif; --mono:'IBM Plex Mono',ui-monospace,monospace; --ruqaa:'Aref Ruqaa',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(1400px 800px at 50% -12%, #241c0c, var(--bg2) 60%), var(--bg);
+  color:var(--cream); font-family:var(--body); line-height:1.7; min-height:100vh}
+::selection{background:#e8b84f44}
+a{color:var(--gold)}
+h1,h2,h3{font-family:var(--disp);font-weight:500;color:var(--bright)}
+.mono{font-family:var(--mono)}
+.ar{font-family:var(--ar)}
+.container{max-width:1180px;margin:0 auto;padding:0 22px}
+section{padding:74px 0 30px;scroll-margin-top:70px}
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:8px}
+.sec-title{font-size:clamp(26px,4vw,36px);margin-bottom:6px}
+.sec-sub{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-bottom:26px}
+.lede{max-width:740px;color:var(--dim);font-size:15.5px;margin-bottom:22px}
+ 
+/* nav */
+nav.top{position:sticky;top:0;z-index:50;background:#0b0806e8;backdrop-filter:blur(8px);
+  border-bottom:1px solid #e8b84f26}
+nav.top .row{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding:10px 0}
+nav.top .brand{font-family:var(--disp);font-size:19px;color:var(--bright);margin-right:14px;text-decoration:none}
+nav.top .brand b{color:var(--gold);font-style:italic;font-weight:500}
+nav.top a.lnk{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--faint);text-decoration:none;padding:7px 10px;border-bottom:2px solid transparent;transition:.25s}
+nav.top a.lnk:hover{color:var(--gold)}
+nav.top a.give{margin-left:auto;color:var(--sage);border:1px solid #5fc9a877;border-radius:2px;padding:6px 12px}
+ 
+/* hero */
+header.hero{padding:90px 0 40px;text-align:center}
+.hero .bismillah{font-family:var(--ar);font-size:17px;color:var(--gold);opacity:.85}
+.hero .verse{font-family:var(--ruqaa);font-size:clamp(38px,8vw,84px);color:var(--gold);
+  line-height:1.75;text-shadow:0 0 60px #e8b84f38;margin:8px 0 2px;direction:rtl}
+.hero .verse span{transition:.3s;cursor:default;position:relative}
+.hero .verse span:hover{color:#fff;text-shadow:0 0 30px #e8b84f}
+.hero .verse span[data-v]:hover::after{content:attr(data-v);position:absolute;top:-16px;left:50%;
+  transform:translateX(-50%);font-family:var(--mono);font-size:13px;color:var(--ember)}
+.hero .tr{font-family:var(--disp);font-style:italic;font-size:clamp(16px,2.6vw,22px);color:var(--dim)}
+.hero .stats{font-family:var(--mono);font-size:12.5px;color:var(--faint);margin:18px 0 30px;letter-spacing:.1em}
+.hero .stats b{color:var(--gold);font-size:16px}
+.cta{display:inline-block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;
+  padding:11px 20px;border:1px solid var(--gold);color:var(--gold);text-decoration:none;border-radius:2px;
+  margin:4px;transition:.25s;background:transparent;cursor:pointer}
+.cta:hover{background:var(--gold);color:#12100a}
+.cta.ember{border-color:var(--ember);color:var(--ember)} .cta.ember:hover{background:var(--ember);color:#12100a}
+.cta.sage{border-color:var(--sage);color:var(--sage)} .cta.sage:hover{background:var(--sage);color:#12100a}
+ 
+/* cards & grids */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.gatlas{grid-template-columns:repeat(auto-fill,minmax(350px,1fr))}
+.card{border:1px solid #c9a35c33;background:var(--panel);padding:16px;border-radius:3px}
+.card .t{font-family:var(--disp);font-size:19px;color:var(--bright)}
+.card .s{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:#c9a35cbb;text-transform:uppercase;margin:3px 0 12px}
+.card .d{font-size:12.5px;color:var(--dim);line-height:1.65;margin-top:8px}
+.ok{font-family:var(--mono);font-size:11px;color:var(--green);margin-top:7px}
+.chip{font-family:var(--mono);font-size:11px;border:1px solid #ffffff33;padding:2px 8px;border-radius:2px;color:var(--cream)}
+ 
+/* squares */
+.sq{display:inline-block;padding:6px;background:#00000066;border:2px solid #c9a35c88;border-radius:3px;
+  box-shadow:0 0 34px #c9a35c22, inset 0 0 24px #00000088;direction:rtl}
+.sq .r{display:flex}
+.sq .c{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #c9a35c33}
+.sq .c .n{font-family:var(--mono);color:var(--cream)}
+.sq .c .w{font-family:var(--ar);color:var(--cream);line-height:1.1;white-space:nowrap}
+.sq .c .v{font-family:var(--mono);font-size:8.5px;color:var(--brass)}
+.sq .c.named .n{color:var(--brass)} .sq .c.named{background:#c9a35c0d;cursor:pointer}
+.sq .c.flip{background:#c9a35c26}
+.sq .c.hollow{background:#c9a35c33}.sq .c.hollow .w{color:var(--brass)}
+.sq.ember{border-color:#e8734f88;box-shadow:0 0 34px #e8734f22}
+.sq.ember .c{border-color:#e8734f33}.sq.ember .c .v{color:var(--ember)}
+.sq.ember .c.named{background:#e8734f0d}.sq.ember .c.named .n{color:var(--ember)}
+.sq.ember .c.flip{background:#e8734f26}.sq.ember .c.hollow{background:#e8734f33}.sq.ember .c.hollow .w{color:var(--ember)}
+ 
+/* buttons & inputs */
+.btn{background:transparent;border:1px solid #e8b84f77;color:var(--gold);padding:8px 15px;cursor:pointer;
+  font-family:var(--mono);font-size:12px;letter-spacing:.07em;text-transform:uppercase;border-radius:2px;transition:.25s}
+.btn.sm{padding:5px 10px;font-size:11px}
+.btn.on{background:var(--gold);color:#12100a;font-weight:600}
+.btn.ember{border-color:#e8734f77;color:var(--ember)} .btn.ember.on{background:var(--ember);color:#12100a}
+.btn.sage{border-color:#5fc9a877;color:var(--sage)} .btn.sage.on{background:var(--sage);color:#12100a}
+.btn.warn{border-color:#e86a5277;color:var(--warn)}
+.field{display:flex;flex-direction:column;gap:5px;font-family:var(--mono);font-size:10.5px;
+  letter-spacing:.14em;text-transform:uppercase;color:#e8b84fbb}
+input,textarea{background:#00000055;border:1px solid #ffffff22;color:var(--cream);padding:10px 12px;
+  font-family:var(--body);font-size:15px;outline:none;border-radius:2px}
+input:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 1px #e8b84f55}
+textarea.arin{font-family:var(--ar);font-size:21px;line-height:1.8;direction:rtl;min-width:min(460px,84vw)}
+ 
+/* works accordion */
+.work{border:1px solid #5fc9a833;background:var(--panel);border-radius:3px;margin-bottom:12px;transition:.3s}
+.work.open{border-color:#5fc9a888;background:linear-gradient(160deg,#5fc9a80e,transparent)}
+.work.gold{border-color:#e8c96a44}.work.gold.open{border-color:#e8c96aaa;background:linear-gradient(160deg,#e8c96a10,transparent)}
+.work .head{padding:13px 16px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.work .tag{font-family:var(--ar);font-size:16px;color:var(--sage);margin-right:10px}
+.work.gold .tag{color:#e8c96a}
+.work .name{font-family:var(--disp);font-size:18.5px;color:var(--bright)}
+.work .counts span{font-family:var(--mono);font-size:11px;color:var(--sage);border:1px solid #5fc9a855;padding:2px 7px;border-radius:2px;margin-left:4px}
+.work.gold .counts span{color:#e8c96a;border-color:#e8c96a55}
+.work .body{display:none;padding:0 16px 16px}
+.work.open .body{display:block}
+.work .artext{font-family:var(--ar);font-size:19px;color:var(--cream);line-height:2.15;direction:rtl;
+  border-right:2px solid #5fc9a855;padding-right:14px}
+.work.gold .artext{border-right-color:#e8c96a66;font-size:20px}
+.work .artext div{margin-bottom:8px}
+.work .how{font-size:14px;color:var(--dim);line-height:1.75;margin-top:12px;max-width:800px}
+.work .src{font-family:var(--mono);font-size:10.5px;color:#ffffff55;margin-top:8px}
+ 
+/* wird */
+.wird-wrap{display:flex;gap:40px;flex-wrap:wrap;align-items:center}
+.dial{position:relative;width:280px;height:280px;cursor:pointer;user-select:none}
+.dial .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial .big{font-family:var(--mono);font-size:52px;color:var(--bright);line-height:1}
+.dial .of{font-family:var(--mono);font-size:13px;color:var(--sage);margin-top:4px}
+.dial .lbl{font-family:var(--ar);font-size:15px;color:var(--faint);margin-top:8px;text-align:center;max-width:190px;direction:rtl}
+.flashbox{border:1px solid var(--sage);background:#5fc9a814;padding:16px;border-radius:3px;
+  font-family:var(--ar);font-size:20px;color:var(--sage);line-height:2;direction:rtl}
+.sealbox{border:1px solid #8fce7f66;background:#0c1a1233;padding:16px;border-radius:3px;direction:rtl}
+.sealbox .artext{font-family:var(--ar);font-size:18.5px;color:var(--cream);line-height:2.1}
+ 
+/* plate */
+.plate-frame{background:#0a0806;padding:10px;border-radius:4px;overflow:auto;border:1px solid #c9a35c33}
+#lawh{width:100%;max-width:900px;display:block;margin:0 auto;background:var(--parch)}
+ 
+/* support */
+.support{border:1px solid #5fc9a855;background:linear-gradient(160deg,#5fc9a80c,transparent);
+  padding:28px;border-radius:4px;text-align:center;max-width:760px;margin:0 auto}
+.support .ar-line{font-family:var(--ar);font-size:24px;color:var(--sage);direction:rtl;margin-bottom:10px}
+ 
+/* tashih */
+.fix{border:1px solid #8fce7f44;background:#0c1a1222;padding:12px;border-radius:3px}
+.fix .en{font-size:12.5px;color:#e8a25c}
+.fix .arr{font-family:var(--ar);font-size:15px;color:var(--cream);margin:5px 0;direction:rtl}
+.fix .m{font-family:var(--mono);font-size:12px;color:var(--green)}
+.fix .n{font-size:12px;color:var(--dim);margin-top:4px}
+ 
+/* misc */
+.sealed{border:1px solid #e86a5255;background:#2a121022;padding:18px;border-radius:3px;max-width:940px}
+.sealed .t{font-family:var(--disp);font-size:18.5px;color:#e8a25c}
+.sealed p{font-size:13.5px;color:#ffffffa0;line-height:1.8;margin-top:8px}
+footer{border-top:1px solid #e8b84f22;padding:22px;font-family:var(--mono);font-size:10.5px;
+  color:var(--faint);text-align:center;line-height:1.9;margin-top:60px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0f0b06;
+  border:1px solid var(--gold);color:var(--gold);padding:10px 18px;font-family:var(--mono);
+  font-size:12px;border-radius:2px;z-index:99;display:none}
+.letters{display:flex;flex-wrap:wrap;gap:4px;max-width:760px;direction:rtl}
+.letters .lt{border:1px solid #e8b84f44;background:#00000044;padding:6px 9px;border-radius:2px;text-align:center;min-width:40px}
+.letters .lt .g{font-family:var(--ar);font-size:22px;color:var(--cream);line-height:1}
+.letters .lt .v{font-family:var(--mono);font-size:10px;color:var(--gold);margin-top:3px}
+.fitcell{cursor:pointer;border:1px solid #ffffff33;background:#00000044;padding:8px 12px;border-radius:2px;min-width:108px;transition:.25s}
+.fitcell.no{cursor:not-allowed;opacity:.38}
+.fitcell .p{font-family:var(--mono);font-size:12px}
+.fitcell .f{font-family:var(--mono);font-size:10px;margin-top:2px}
+/* planetary hours */
+.navhour{margin-left:auto;font-family:var(--mono);font-size:10.5px;padding:5px 10px;border:1px solid #ffffff33;border-radius:2px;color:var(--dim);white-space:nowrap}
+nav.top a.give{margin-left:8px}
+.hourgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:6px;max-width:960px}
+.hourcell{border:1px solid #ffffff22;background:#00000044;padding:7px 9px;border-radius:2px;transition:.25s}
+.hourcell.night{opacity:.72}
+.hourcell .hh{font-family:var(--mono);font-size:10px}
+.hourcell .pp{font-size:13.5px;color:var(--cream)}
+.planetgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;max-width:960px;margin-top:22px}
+.planetcard{border:1px solid #ffffff22;padding:12px;border-radius:3px}
+.planetcard .pn{font-family:var(--disp);font-size:18px}
+.planetcard .pm{font-family:var(--mono);font-size:10.5px;color:var(--faint);margin:3px 0}
+.planetcard .pt{font-size:12.5px;color:var(--dim);line-height:1.55}
+.planetcard .px{font-family:var(--mono);font-size:11px;margin-top:6px}
+.hourbanner{font-family:var(--body);font-size:16px;color:var(--bright);margin-top:6px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto}}
+@media print{nav.top,.hero,#maqam,#tashihat,#atlas,#forge,#works,#wird,#support,footer,.plate-controls{display:none}
+  body{background:#fff}.plate-frame{border:none;background:#fff;padding:0}#lawh{max-width:100%}}
 
-    <script>
-        // بيانات التطبيق
-        let invoices = JSON.parse(localStorage.getItem('invoices')) || [];
-        let currentInvoice = null;
-        let calcValue = '0';
-        let calcWaitingForOperand = false;
-        let calcOperator = null;
-        const PASSWORD = "26156050"; // كلمة السر للنظام
-        
-        // تهيئة التطبيق
-        document.addEventListener('DOMContentLoaded', function() {
-            // التحقق من كلمة السر المخزنة
-            const passwordVerified = localStorage.getItem('passwordVerified');
-            
-            if (passwordVerified === 'true') {
-                // إذا تم التحقق من كلمة السر مسبقًا
-                document.getElementById('passwordProtection').style.display = 'none';
-                document.getElementById('appContent').style.display = 'block';
-                initializeApp();
-            } else {
-                // إذا لم يتم التحقق من كلمة السر بعد
-                setupPasswordProtection();
-            }
-        });
-        
-        // إعداد نظام الحماية بكلمة السر
-        function setupPasswordProtection() {
-            document.getElementById('submitPassword').addEventListener('click', function() {
-                const passwordInput = document.getElementById('passwordInput').value;
-                const errorMessage = document.getElementById('passwordError');
-                
-                if (passwordInput === PASSWORD) {
-                    // كلمة السر صحيحة
-                    localStorage.setItem('passwordVerified', 'true');
-                    document.getElementById('passwordProtection').style.display = 'none';
-                    document.getElementById('appContent').style.display = 'block';
-                    initializeApp();
-                } else {
-                    // كلمة السر خاطئة
-                    errorMessage.style.display = 'block';
-                    document.getElementById('passwordInput').value = '';
-                    document.getElementById('passwordInput').focus();
-                }
-            });
-            
-            // السماح بالضغط على Enter لإدخال كلمة السر
-            document.getElementById('passwordInput').addEventListener('keypress', function(e) {
-                if (e.key === 'Enter') {
-                    document.getElementById('submitPassword').click();
-                }
-            });
+/* ---- overflow safety for large wafqs ---- */
+.sq{max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.printbtn{margin-top:8px;font-size:11px;padding:5px 10px;cursor:pointer}
+/* ---- seven seals ---- */
+.sealcard{display:inline-block;padding:14px;background:#00000066;border:2px solid #c9a35c88;border-radius:3px;
+ box-shadow:0 0 34px #c9a35c22, inset 0 0 24px #00000088;text-align:center;max-width:100%}
+.sealcard svg{display:block;margin:0 auto}
+/* ---- names grand wafq ---- */
+.namewafq{display:inline-grid;gap:2px;background:#00000066;border:2px solid #c9a35c88;border-radius:3px;
+ box-shadow:0 0 34px #c9a35c22, inset 0 0 24px #00000088;padding:6px;direction:rtl;max-width:100%}
+.namewafq .nc{display:flex;align-items:center;justify-content:center;border:1px solid #c9a35c33;
+ font-family:var(--ar);color:var(--cream);text-align:center;line-height:1.1;padding:2px;overflow:hidden}
+/* ---- hero: live ribbon ---- */
+.hero-ribbon{display:inline-flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;
+ margin:0 auto 22px;padding:8px 18px;border:1px solid #c9a35c55;border-radius:30px;background:#0000004d;
+ font-size:12.5px;color:var(--gold);letter-spacing:.03em}
+.hero-ribbon b{color:var(--cream)}
+/* ---- hero: entrance animation ---- */
+@keyframes heroRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.hero-anim{opacity:0;animation:heroRise .9s ease forwards}
+/* ---- hero: ambient glow ---- */
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;top:-30%;left:50%;width:900px;height:900px;margin-left:-450px;
+ background:radial-gradient(circle,#c9a35c14,transparent 60%);animation:heroGlow 10s ease-in-out infinite;
+ pointer-events:none;z-index:0}
+@keyframes heroGlow{0%,100%{opacity:.6;transform:scale(1)}50%{opacity:1;transform:scale(1.15)}}
+.hero .container{position:relative;z-index:1}
+/* ---- hero: scroll cue ---- */
+.scrollcue{display:block;margin:38px auto 0;text-align:center;color:var(--faint);font-size:11.5px;
+ letter-spacing:.15em;text-transform:uppercase;animation:cueBounce 2.2s ease-in-out infinite}
+@keyframes cueBounce{0%,100%{transform:translateY(0);opacity:.55}50%{transform:translateY(6px);opacity:1}}:root{--ease:cubic-bezier(.16,1,.3,1)}.reveal{opacity:0;transform:translateY(24px);transition:opacity .9s var(--ease),transform .9s var(--ease)}.reveal.in{opacity:1;transform:translateY(0)}.card,.planetcard,.work,.hourcell,.fitcell{transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s var(--ease)}.card:hover,.planetcard:hover{transform:translateY(-4px);box-shadow:0 14px 34px #00000055;border-color:#e8b84f77}.work:hover{transform:translateY(-2px)}.hourcell:hover{transform:translateY(-2px);border-color:#e8b84f66}.fitcell:not(.no):hover{transform:translateY(-2px)}.cta,.btn{transition:.25s var(--ease),transform .25s var(--ease)}.cta:hover,.btn:hover{transform:translateY(-2px)}.cta:active,.btn:active{transform:translateY(0) scale(.98)}nav.top{transition:box-shadow .4s var(--ease),background .4s var(--ease)}nav.top.scrolled{box-shadow:0 8px 30px #000000aa;background:#0b0806f5}section{padding:96px 0 40px}::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-track{background:#0b0806}::-webkit-scrollbar-thumb{background:#c9a35c55;border-radius:6px;border:2px solid #0b0806}::-webkit-scrollbar-thumb:hover{background:#e8b84f88}
+
+/* ═══════════ ELEVATION · the doorway ═══════════ */
+.doorway{max-width:620px;margin:70px auto 0;text-align:center}
+.doorway .dq{font-family:var(--disp);font-style:italic;font-size:clamp(20px,3.2vw,27px);color:var(--bright);line-height:1.65}
+.doorway .dq b{color:var(--gold);font-style:normal;font-weight:500}
+.doorway .da{margin-top:16px;font-size:15px;color:var(--dim);line-height:1.9}
+.doorway .da b{color:var(--cream);font-weight:500}
+.sep{display:flex;align-items:center;gap:16px;max-width:460px;margin:0 auto;padding:34px 22px 0}
+.sep::before,.sep::after{content:"";flex:1;height:1px}
+.sep::before{background:linear-gradient(90deg,transparent,#c9a35c55)}
+.sep::after{background:linear-gradient(90deg,#c9a35c55,transparent)}
+.sep span{color:#c9a35c99;font-size:14px;line-height:1}
+
+/* ═══════════ ELEVATION · anatomy of the verse ═══════════ */
+.scrolly{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:44px;align-items:start}
+.scrolly .stage{position:sticky;top:86px;min-height:440px;display:flex;align-items:center;justify-content:center;padding:26px 8px}
+.scrolly .stagebox{position:relative;width:100%;min-height:400px}
+.stg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ opacity:0;transform:translateY(16px) scale(.985);transition:opacity .7s var(--ease),transform .7s var(--ease);pointer-events:none}
+.stg.live{opacity:1;transform:none;pointer-events:auto}
+.stg .bigverse{font-family:var(--ruqaa);font-size:clamp(30px,4.4vw,52px);color:var(--gold);direction:rtl;line-height:1.85;text-shadow:0 0 46px #e8b84f30}
+.stg .smtr{font-family:var(--disp);font-style:italic;font-size:16px;color:var(--dim);margin-top:10px}
+.stg .ltgrid{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;direction:rtl;max-width:430px}
+.stg .ltgrid .lt{min-width:38px}
+.stg .big450{font-family:var(--mono);font-size:clamp(64px,9vw,110px);color:var(--gold);line-height:1;text-shadow:0 0 60px #e8b84f44}
+.stg .sumline{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);margin-top:12px}
+.stg .trio{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.stg .trio .tcard{border:1px solid #e8b84f55;background:#00000055;border-radius:3px;padding:16px 20px;min-width:128px;
+ opacity:0;transform:translateY(14px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
+.stg.live .trio .tcard{opacity:1;transform:none}
+.stg.live .trio .tcard:nth-child(2){transition-delay:.15s}
+.stg.live .trio .tcard:nth-child(3){transition-delay:.3s}
+.stg .tcard .ta{font-family:var(--ar);font-size:30px;color:var(--gold)}
+.stg .tcard .tv{font-family:var(--mono);font-size:19px;color:var(--cream);margin-top:2px}
+.stg .tcard .tt{font-size:12px;color:var(--dim);margin-top:4px}
+.stg .swordline{font-family:var(--ar);font-size:clamp(24px,3.4vw,34px);color:var(--ember);direction:rtl;line-height:1.9}
+.stg .swordtr{font-family:var(--disp);font-style:italic;font-size:17px;color:var(--cream);margin-top:12px;max-width:380px;line-height:1.7}
+.scrolly .steps{display:flex;flex-direction:column;gap:34vh;padding:16vh 0 30vh}
+.scrolly .step{opacity:.25;transition:opacity .55s var(--ease);max-width:430px}
+.scrolly .step.on{opacity:1}
+.step .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--gold);margin-bottom:9px}
+.step h3{font-family:var(--disp);font-size:23px;color:var(--bright);margin-bottom:9px;font-weight:500}
+.step p{font-size:14.5px;color:var(--dim);line-height:1.85}
+.step p b{color:var(--cream);font-weight:500}
+.step .arq{font-family:var(--ar);font-size:18px;color:var(--gold);direction:rtl;line-height:2;margin:10px 0 4px}
+@media(max-width:820px){
+ .scrolly{grid-template-columns:1fr;gap:0}
+ .scrolly .stage{position:sticky;top:56px;min-height:300px;background:linear-gradient(#0b0806 88%,#0b080600);z-index:2;padding:10px 4px 26px}
+ .scrolly .stagebox{min-height:264px}
+ .stg .big450{font-size:60px}
+ .stg .bigverse{font-size:27px}
+ .stg .trio{gap:6px}
+ .stg .trio .tcard{padding:8px 6px;min-width:86px}
+ .stg .tcard .ta{font-size:20px}
+ .stg .tcard .tv{font-size:14px}
+ .stg .tcard .tt{font-size:10px}
+ .stg .ltgrid{max-width:340px}
+ .stg .ltgrid .lt{min-width:30px;padding:4px 5px}
+ .stg .swordline{font-size:22px}
+ .stg .swordtr{font-size:14.5px}
+ .scrolly .steps{gap:46vh;padding:6vh 0 26vh}
+}
+@media(prefers-reduced-motion:reduce){
+ .scrolly .stage{position:static;min-height:0}
+ .stg{position:static;opacity:1;transform:none;margin-bottom:34px}
+ .scrolly .steps{gap:40px;padding:0}
+ .scrolly .step{opacity:1}
+}
+.scrolly.flat .stage{position:static;min-height:0}
+.scrolly.flat .stagebox{min-height:0}
+.scrolly.flat .stg{position:static;opacity:1;transform:none;margin-bottom:34px;pointer-events:auto}
+.scrolly.flat .steps{gap:40px;padding:0}
+.scrolly.flat .step{opacity:1}
+
+/* ═══════════ ELEVATION · the path of forty ═══════════ */
+.path-wrap{display:flex;gap:44px;flex-wrap:wrap;align-items:flex-start}
+.path-grid{display:inline-grid;grid-template-columns:repeat(8,1fr);gap:4px;direction:rtl;background:#00000066;
+ border:2px solid #5fc9a866;padding:7px;border-radius:3px;box-shadow:0 0 34px #5fc9a81e, inset 0 0 24px #00000088}
+.path-grid .pd{width:44px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid #5fc9a82e;
+ font-family:var(--mono);font-size:12.5px;color:#ffffff55;cursor:pointer;transition:.3s var(--ease);user-select:none}
+.path-grid .pd:hover{border-color:#5fc9a888;color:var(--sage)}
+.path-grid .pd.done{background:#5fc9a824;color:var(--sage);border-color:#5fc9a877}
+.path-grid .pd.part{background:#5fc9a810;color:#5fc9a899}
+.path-grid .pd.today{border-color:var(--gold);color:var(--gold);box-shadow:0 0 16px #e8b84f3e;font-weight:600}
+.path-grid .pd.today.done{background:#e8b84f1e;color:var(--gold)}
+.path-grid .pd.future{cursor:default;opacity:.45}
+.path-day{border:1px solid #5fc9a855;background:linear-gradient(160deg,#5fc9a80c,transparent);padding:22px;border-radius:4px;flex:1;min-width:300px;max-width:560px}
+.path-day .ph-tag{font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--sage)}
+.path-day h3{font-family:var(--disp);font-size:23px;color:var(--bright);margin:4px 0 2px;font-weight:500}
+.path-day .ph-sub{font-family:var(--ar);font-size:16px;color:#5fc9a8bb;direction:rtl;margin-bottom:12px}
+.chk{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #ffffff10;cursor:pointer}
+.chk:last-of-type{border-bottom:none}
+.chk input{accent-color:#5fc9a8;width:17px;height:17px;margin-top:3px;flex:none;cursor:pointer}
+.chk .cl{font-size:14px;color:var(--cream);line-height:1.55}
+.chk .cl small{display:block;font-size:12px;color:var(--faint);margin-top:1px}
+.chk .cl .ar{font-size:15.5px;color:#c9d8cf}
+.chk.off .cl{color:var(--dim)}
+.path-note{width:100%;margin-top:12px;min-height:56px;resize:vertical;font-size:14px}
+.path-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.path-milestone{border:1px solid #e8b84f55;background:#e8b84f0c;border-radius:3px;padding:14px 16px;margin-top:16px;
+ font-family:var(--ar);font-size:17px;color:var(--gold);direction:rtl;line-height:2}
+.path-milestone small{display:block;direction:ltr;font-family:var(--disp);font-style:italic;font-size:13.5px;color:var(--dim);margin-top:6px}
+.path-begin{border:1px solid #5fc9a866;background:linear-gradient(160deg,#5fc9a80e,transparent);border-radius:4px;
+ padding:30px;text-align:center;max-width:640px}
+.path-begin .ba{font-family:var(--ar);font-size:24px;color:var(--sage);direction:rtl;margin-bottom:10px}
+.path-phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:18px 0;text-align:right}
+.path-phases .pp{border:1px solid #5fc9a833;padding:11px 13px;border-radius:3px}
+.path-phases .pp .pa{font-family:var(--ar);font-size:17px;color:var(--sage);direction:rtl}
+.path-phases .pp .pe{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);margin-top:3px;text-align:right}
+.path-phases .pp .pd2{font-size:12px;color:var(--dim);margin-top:5px;text-align:right}
+.streakline{font-family:var(--mono);font-size:12px;color:var(--sage);margin-top:12px;letter-spacing:.06em}
+@media(max-width:560px){.path-grid .pd{width:34px;height:34px;font-size:11px}}
+
+/* ═══════════ ELEVATION · quiet polish ═══════════ */
+.hero .tr{margin-top:6px}
+.lede{line-height:1.95}
+.sec-sub{margin-bottom:32px}
+.about-edition{max-width:720px;margin:56px auto 0;text-align:center;font-size:13px;color:var(--faint);line-height:2}
+.about-edition b{color:var(--dim);font-weight:500}
+@media(max-width:520px){
+ .hero .stats{line-height:2.2}
+ section{padding:70px 0 30px}
+ .wird-wrap{justify-content:center}
+}
+
+/* ═══════════ Premium interactive layer ═══════════ */
+#progressBar{position:fixed;top:0;left:0;height:3px;width:0%;background:linear-gradient(90deg,var(--ember),var(--gold));z-index:9999;transition:width .12s linear;box-shadow:0 0 12px #e8734f88;pointer-events:none}
+#cursorGlow{position:fixed;top:0;left:0;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:1;background:radial-gradient(circle,#e8734f14,transparent 70%);transform:translate(-50%,-50%);will-change:transform;opacity:0;transition:opacity .3s ease}
+#embersCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;opacity:.55}
+nav.top a.lnk{position:relative}
+nav.top a.lnk.active{color:var(--gold)}
+nav.top a.lnk.active::after{content:'';position:absolute;left:9px;right:9px;bottom:1px;height:1px;background:var(--gold);box-shadow:0 0 6px #e8b84f99;animation:lnkGlow2 2.4s ease-in-out infinite}
+@keyframes lnkGlow2{0%,100%{opacity:.5}50%{opacity:1}}
+.card{position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),#e8b84f14,transparent 70%);opacity:0;transition:opacity .4s ease;pointer-events:none}
+.card:hover::before{opacity:1}
+@media(prefers-reduced-motion:reduce){#cursorGlow,#embersCanvas{display:none}nav.top a.lnk.active::after{animation:none}}
+@media(max-width:640px){
+  nav.top .row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:9px 0}
+  nav.top .row::-webkit-scrollbar{display:none}
+  nav.top a.lnk{flex:0 0 auto;padding:7px 9px;font-size:10.5px}
+  nav.top a.give{margin-left:8px;flex:0 0 auto}
+  nav.top .brand{flex:0 0 auto}
+  #embersCanvas{opacity:.35}
+}
+
+/* ═══════════ Plate & Names-wafq lightbox / zoom ═══════════ */
+.zoomable{cursor:zoom-in;transition:box-shadow .3s var(--ease);position:relative}
+.zoomable::after{content:"\2922";position:absolute;top:8px;right:8px;width:26px;height:26px;display:flex;align-items:center;justify-content:center;background:#00000088;border:1px solid #c9a35c55;border-radius:3px;color:var(--gold);font-size:13px;opacity:0;transition:opacity .25s var(--ease);pointer-events:none}
+.zoomable:hover::after{opacity:1}
+.zoomable.zoomed{position:fixed!important;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9999;max-width:94vw;max-height:88vh;overflow:auto;box-shadow:0 0 90px #000000dd,0 0 60px #c9a35c33;cursor:zoom-out;background:var(--bg)}
+.zoomable.zoomed::after{content:"\2715 close";width:auto;padding:2px 10px;top:-28px;right:0;opacity:1;font-family:var(--mono);font-size:10px;letter-spacing:.08em;background:transparent;border:none}
+#lightboxBackdrop{position:fixed;inset:0;background:#050302cc;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);z-index:9998;opacity:0;pointer-events:none;transition:opacity .35s var(--ease)}
+#lightboxBackdrop.show{opacity:1;pointer-events:auto}
+body.lightbox-open{overflow:hidden}
+@media(max-width:640px){.zoomable.zoomed{max-width:98vw;max-height:92vh}}
+@media(prefers-reduced-motion:reduce){.zoomable.zoomed{transition:none}}
+
+/* ============ POLISH LAYER — typography, rhythm, controls ============ */
+:root{--dim:#ffffffc7;--faint:#ffffff96}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html{scroll-padding-top:78px}
+section{padding:clamp(72px,9vw,132px) 0 clamp(28px,4vw,56px);scroll-margin-top:78px}
+h1,h2,h3{letter-spacing:-.015em;line-height:1.09;text-wrap:balance}
+.ar,.artext,.arq,.hero .verse,[lang="ar"],[dir="rtl"]{letter-spacing:normal}
+.sec-title{font-size:clamp(30px,5vw,52px);margin-bottom:10px}
+.eyebrow{letter-spacing:.22em;margin-bottom:10px}
+.sec-sub{margin-bottom:clamp(24px,3.2vw,40px)}
+.lede{font-size:clamp(16px,1.2vw,18px);line-height:1.85;max-width:68ch;text-wrap:pretty}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5em;min-height:44px;padding:12px 24px;border-radius:980px;font-size:12.5px;letter-spacing:.09em}
+.btn{transition:transform .3s var(--ease),background-color .3s var(--ease),border-color .3s var(--ease),box-shadow .3s var(--ease),color .3s var(--ease)}
+.btn.sm{min-height:34px;padding:7px 16px;font-size:11px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 26px #00000055}
+.btn:active{transform:translateY(0) scale(.985)}
+.card{border-radius:14px;padding:20px}
+.card:hover{box-shadow:0 18px 40px #00000066}
+.chip,.tag,.asst-chip,.hourbanner{border-radius:980px}
+input,textarea{border-radius:10px;padding:12px 14px}
+nav.top{border-bottom:1px solid #ffffff14;backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+nav.top .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding:12px 22px;gap:2px}
+nav.top .row::-webkit-scrollbar{display:none}
+nav.top .brand,nav.top a.lnk,nav.top a.give{flex:0 0 auto}
+nav.top a.lnk{position:relative;transition:color .25s var(--ease)}
+nav.top a.lnk::after{content:"";position:absolute;left:10px;right:10px;bottom:3px;height:1px;background:currentColor;opacity:.6;transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+nav.top a.lnk:hover::after,nav.top a.lnk.active::after{transform:scaleX(1)}
+nav.top a.give{border-radius:980px;padding:8px 16px}
+a:focus-visible,button:focus-visible,.btn:focus-visible,input:focus-visible,textarea:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:8px}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 26px;border-radius:980px;transition:transform .3s var(--ease),background-color .3s var(--ease),border-color .3s var(--ease),box-shadow .3s var(--ease),color .3s var(--ease)}
+  .cta:hover{transform:translateY(-2px);box-shadow:0 10px 26px #00000055}
+  .cta:active{transform:translateY(0) scale(.985)}
+  .hero-anim .cta.sage{background:var(--sage);border-color:var(--sage);color:#0b0806;font-weight:600}
+  .hero-anim .cta.sage:hover{box-shadow:0 12px 30px #5fc9a833}
+  nav.top a.give{position:sticky;right:0;background:#0b0806f2;box-shadow:-16px 0 18px #0b0806f2}
+  /* ---- hero: one centred column, one focal point ---- */
+  .hero .container{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:1080px}
+  .hero .container>*:nth-child(1){order:1}
+  .hero .container>*:nth-child(2){order:2}
+  .hero .container>*:nth-child(3){order:3}
+  .hero .container>*:nth-child(4){order:4}
+  .hero .container>*:nth-child(5){order:6}
+  .hero .container>*:nth-child(6){order:5}
+  .hero .container>*:nth-child(7){order:7}
+  .hero .container>*:nth-child(8){order:8}
+  .hero .container>*:nth-child(9){order:9}
+  .hero .container>*:nth-child(10){order:10}
+  .hero .hero-ribbon{font-size:11px;opacity:.72;margin:0}
+  .hero .bismillah{margin-top:clamp(30px,5vw,58px);font-size:15px;opacity:.8}
+  .hero .verse{font-size:clamp(38px,9vw,116px);line-height:1.14;margin:clamp(14px,2.5vw,30px) 0 clamp(12px,2vw,22px);text-align:center}
+  .hero .tr{font-size:clamp(17px,1.5vw,21px);color:var(--bright);max-width:58ch;text-wrap:balance;margin:0 0 clamp(26px,4vw,44px)}
+  .hero .stats{margin:clamp(22px,3vw,34px) 0 0;font-size:12.5px;opacity:.62}
+  .hero .sep{margin-top:clamp(40px,6vw,84px)}
+  .hero .doorway,.hero .lede{max-width:62ch}
+  img,svg{max-width:100%;height:auto}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body><div id="lightboxBackdrop" aria-hidden="true"></div><div id="progressBar"></div><div id="cursorGlow"></div><canvas id="embersCanvas"></canvas>
+<nav class="top"><div class="container row">
+  <a class="brand" href="#top">al-Sirr <b>al-Jalīl</b></a>
+  <a class="lnk" href="#maqam">Maqām</a><a class="lnk" href="#tashihat">Taṣḥīḥāt</a>
+  <a class="lnk" href="#atlas">Atlas</a>
+  <a class="lnk" href="#forge">Forge</a>
+  <a class="lnk" href="#hours">Hours</a>
+  <a class="lnk" href="#works">Works</a>
+  <a class="lnk" href="#path">Path</a>
+  <a class="lnk" href="#wird">Wird</a>
+  <a class="lnk" href="#plate">Plate</a>
+  <span class="navhour" id="nav-hour"></span>
+  <a class="lnk give" href="#support">Support · صدقة</a>
+</div></nav>
+ 
+<header class="hero" id="top"><div class="container">
+  <div class="hero-ribbon hero-anim" style="animation-delay:.05s" id="hero-ribbon"><span id="ribbon-hour">✳ the hour is turning…</span><span style="opacity:.4">·</span><span id="ribbon-moon"></span><span style="opacity:.4">·</span><span id="ribbon-hijri" class="mono" style="font-size:11px"></span></div>
+  <div class="bismillah hero-anim" style="animation-delay:.15s">بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ · ٧٨٦</div>
+  <div class="verse hero-anim" style="animation-delay:.25s" id="hero-verse" title="hover each word — the letters prove the number"></div>
+  <div class="tr hero-anim" style="animation-delay:.35s">“Allah suffices us, and what an excellent Guardian He is.” — Āl ʿImrān 173</div>
+  <div class="stats hero-anim" style="animation-delay:.45s"><b class="cnt" data-target="19">0</b> letters · <b class="cnt" data-target="450">0</b> by the reckoning · <b class="cnt" data-target="450">0</b> = عليم <b class="cnt" data-target="150">0</b> + سلطان <b class="cnt" data-target="150">0</b> + سيف <b class="cnt" data-target="150">0</b></div>
+  <div class="hero-anim" style="animation-delay:.55s">
+    <a class="cta sage" href="#wird">Begin the Wird</a>
+    <a class="cta" href="#atlas">Enter the Atlas</a>
+    <a class="cta ember" href="#plate">The Great Plate</a>
+  </div>
+  <div class="sep hero-anim" style="animation-delay:.7s"><span>✳</span></div>
+  <div class="doorway hero-anim" style="animation-delay:.8s">
+    <p class="dq">If you have ever lain awake over a debt, a rival, a verdict, a door that will not open — this book was written for you, seven centuries ago, about one sentence.</p>
+    <p class="da">And its great secret is not hidden in the squares and hours below. It stands openly on <b>the first page</b>: the verse needs no observation, no ascendant, no appointed time — «it is an unsheathed sword». Sufficiency is not a technique; it is a turning of the heart called <b>tawakkul</b>. Every square, every count, every hour on this page is commentary on that turning. Begin where the book begins.</p>
+  </div>
+  <div class="scrollcue hero-anim" style="animation-delay:.9s">⌄ descend into the treatise ⌄</div>
+  <p class="lede" style="margin:34px auto 0;text-align:center">
+    A verified digital edition of <i>al-Sirr al-Jalīl fī khawāṣṣ Ḥasbunallāhu wa-niʿma al-wakīl</i> —
+    “the Well-Guarded Jewels and the Hidden Pearls” — attributed to the Quṭb al-Ghawth
+    <b style="color:var(--bright)">Abū al-Ḥasan al-Shādhilī</b> (Cairo printing, 1349 AH).
+    Every square rebuilt and balanced live. Every count proven against the Arabic original.
+    The sword-work stays sealed; the sufficiency is the point.
+  </p>
+</div></header>
+ 
+<section id="maqam"><div class="container">
+  <div class="eyebrow">المقام</div>
+  <h2 class="sec-title">The Anatomy of the Verse</h2>
+  <div class="sec-sub">scroll — and watch nineteen letters become a sword</div>
+  <div class="scrolly" id="anatomy">
+    <div class="stage"><div class="stagebox">
+      <div class="stg live" data-stg="1">
+        <div class="bigverse">﴿حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ﴾</div>
+        <div class="smtr">“Allah suffices us, and what an excellent Guardian He is.”</div>
+      </div>
+      <div class="stg" data-stg="2">
+        <div class="letters ltgrid" id="letter-anatomy"></div>
+        <div class="sumline">19 letters · the count of the Basmala</div>
+      </div>
+      <div class="stg" data-stg="3">
+        <div class="big450" id="anat-450">450</div>
+        <div class="sumline">the sum of the letters, by the reckoning</div>
+      </div>
+      <div class="stg" data-stg="4">
+        <div class="trio">
+          <div class="tcard"><div class="ta">عليم</div><div class="tv">150</div><div class="tt">ʿAlīm — knowledge</div></div>
+          <div class="tcard"><div class="ta">سلطان</div><div class="tv">150</div><div class="tt">Sulṭān — authority</div></div>
+          <div class="tcard"><div class="ta">سيف</div><div class="tv">150</div><div class="tt">Sayf — decisive force</div></div>
+        </div>
+        <div class="sumline" style="margin-top:18px">450 = 150 + 150 + 150</div>
+      </div>
+      <div class="stg" data-stg="5">
+        <div class="swordline">سَيْفٌ مَسْلُولٌ</div>
+        <div class="swordtr">“An unsheathed sword — needing no observation, no ascendant, no appointed time.” The secret was never the arithmetic. It is the heart that means the words.</div>
+      </div>
+    </div></div>
+    <div class="steps" id="anat-steps">
+      <div class="step on" data-step="1">
+        <div class="k">One sentence</div>
+        <h3>Said twice, at the edge of ruin</h3>
+        <p>Ibrāhīm said it as he was thrown into the fire. The Prophet ﷺ and his companions said it, wounded, marching out to meet an army — ﴾those to whom the people said: they have gathered against you, so fear them﴿ — and it only increased them in faith (Āl ʿImrān 173). Both times the fire cooled and the enemy scattered. This treatise is a seven-hundred-year meditation on <b>why</b>.</p>
+      </div>
+      <div class="step" data-step="2">
+        <div class="k">The letters</div>
+        <h3>Nineteen letters</h3>
+        <p>Strip the vowel marks and count what remains: <b>nineteen</b> — the number of letters in the Basmala, and a number the Qurʾān itself singles out: ﴿عَلَيْهَا تِسْعَةَ عَشَرَ﴾. Hover any letter to see the value it carries.</p>
+      </div>
+      <div class="step" data-step="3">
+        <div class="k">The reckoning</div>
+        <h3>They sum to 450</h3>
+        <p>Give each letter its abjad value and add them: <b>450, exactly</b>. Every square on this page — rows, columns, diagonals — is built to close on this one number, and your browser re-proves each of them every time the page loads.</p>
+      </div>
+      <div class="step" data-step="4">
+        <div class="k">The trinity</div>
+        <h3>450 breaks into three 150s</h3>
+        <p>Chapter 5's stated secret: the number divides into three equal parts, and each part is itself a word. <b>ʿAlīm</b> — to know. <b>Sulṭān</b> — to stand with authority. <b>Sayf</b> — to cut through. «Behind this number is an amazing secret suggesting a sultan and a sword.»</p>
+      </div>
+      <div class="step" data-step="5">
+        <div class="k">The first page</div>
+        <h3>And none of it is required</h3>
+        <p>Here is what most readers rush past: before a single square is drawn, the book's first page says the verse works with <b>no timing, no instrument, no condition</b> — an unsheathed sword. The arithmetic is commentary. The secret is tawakkul — the turned heart. Kept with presence, Bāb 3 says, it</p>
+        <div class="arq">تُورِثُ الْمُكَاشَفَاتِ</div>
+        <p><i>— produces unveilings.</i> Everything below is for those who want to see how deep the commentary goes.</p>
+      </div>
+    </div>
+  </div>
+  
+  <div style="margin-top:26px">
+    <div class="eyebrow">The Sword Study — the seven counts as pure number-science</div>
+    <div id="swords" style="display:flex;gap:6px;flex-wrap:wrap;max-width:800px"></div>
+    <p style="font-size:13px;color:var(--faint);max-width:760px;margin-top:8px;font-style:italic">
+      Every count in Bāb 2 is the abjad of a sword-epithet built on سيف = 150. Studied here as philology;
+      the operations themselves remain in the sealed chamber below.</p>
+  </div>
+</div></section>
+ 
+<section id="tashihat"><div class="container"><div class="eyebrow" style="color:var(--green)">التصحيحات</div><h2 class="sec-title">Taṣḥīḥāt — Corrections</h2><div class="sec-sub">five slips in the English translation, proven by arithmetic</div><div style="display:flex;gap:10px;flex-wrap:wrap;margin:2px 0 22px"><a class="cta sage" href="Freigeben%20'DOC-20240624-WA0015..pdf'.pdf" target="_blank" rel="noopener">Read the English Edition (PDF)</a><a class="cta" href="Freigeben%20'DOC-20240624-WA0014..pdf'.pdf" target="_blank" rel="noopener">Read the Arabic Edition (PDF)</a></div><div class="grid g2" id="tashih" style="max-width:1000px"></div></div></section><section id="atlas"><div class="container">
+  <div class="eyebrow">الأوفاق</div>
+  <h2 class="sec-title">Atlas of the Awfāq</h2>
+  <div class="sec-sub">every square in the treatise · rebuilt, balanced, verified in your browser as you read</div>
+  <div class="grid gatlas" id="atlas-grid"></div>
+</div></section>
+ 
+<section id="forge"><div class="container">
+  <div class="eyebrow">النار</div>
+  <h2 class="sec-title">The Fire Forge</h2>
+  <div class="sec-sub">any name, verse, or number → a balanced square · fire orientation first, as the courses fill</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+    <button class="btn ember on" id="m-name">Arabic → abjad</button>
+    <button class="btn ember" id="m-number">Direct number</button>
+    <button class="btn ember" id="m-letters">Letters in the boxes</button>
+    <span style="width:14px"></span>
+    <button class="btn ember on" id="e-classic">Classic wafq · 3–20</button>
+    <button class="btn ember" id="e-hollow">الخمس خالي الوسط</button>
+  </div>
+  <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end">
+    <label class="field" id="f-text-wrap" style="color:#e8734fbb">Name · verse · sūrah — full Qurʾanic text welcome
+      <textarea class="arin" id="f-text" rows="2">حسبنا الله ونعم الوكيل</textarea></label>
+    <label class="field" id="f-num-wrap" style="display:none;color:#e8734fbb">Total abjad value
+      <input id="f-num" inputmode="numeric" value="450" style="font-family:var(--mono);font-size:22px;width:180px;color:var(--ember)"></label>
+    <div class="mono" style="font-size:13px;color:var(--dim)">A = <span id="f-A" style="color:var(--ember);font-size:24px">450</span>
+      <span id="f-meta" style="opacity:.6"></span></div>
+  </div>
+  <div id="f-presets" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:12px"></div>
+  <div id="f-fit-wrap" style="margin-top:20px">
+    <div class="eyebrow" style="color:#e8734fbb">Where it fits — whole numbers only</div>
+    <div id="f-fits" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"></div>
+    <div id="f-elems" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"></div>
+  </div>
+  <div style="margin-top:22px;display:flex;gap:30px;flex-wrap:wrap;align-items:flex-start">
+    <div id="f-out"></div>
+    <div style="max-width:360px;font-size:14px;color:var(--dim)" id="f-note"></div>
+  </div>
+</div></section>
+ 
+<section id="hours"><div class="container">
+  <div class="eyebrow">الساعات</div>
+  <h2 class="sec-title">Planetary Hours · Nār wa Khātam</h2>
+  <div class="sec-sub">the clock of the wasīla — twelve unequal hours of day, twelve of night, from your own horizon</div>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end">
+    <label class="field">Sunrise<input type="time" id="hr-sunrise" value="05:35" style="color-scheme:dark"></label>
+    <label class="field">Sunset<input type="time" id="hr-sunset" value="21:00" style="color-scheme:dark"></label>
+    <div class="hourbanner" id="hr-banner"></div>
+  </div>
+  <div class="hourgrid" id="hr-grid" style="margin-top:18px"></div>
+  <div class="planetgrid" id="hr-planets"></div>
+<div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-top:14px">
+  <button type="button" id="hr-geo-btn" class="cta sage" style="cursor:pointer">📍 Use my location</button>
+  <span id="hr-geo-status" class="mono" style="font-size:11.5px;color:var(--dim)">Location not set — using the sunrise/sunset above, or click to auto-detect (never sent anywhere).</span>
+</div>
+<div class="hourbanner" id="hr-countdown" style="margin-top:10px"></div>
+<div class="hourbanner" id="hr-moon" style="margin-top:10px"></div>
+<div class="sec-sub" style="margin-top:22px">the next seven days, from the same horizon</div>
+<div class="hourgrid" id="hr-forecast" style="margin-top:10px"></div>
+
+
+  <p class="lede" style="margin-top:18px;font-size:13.5px">Enter your local sunrise and sunset once — they persist on your
+  device. Each square order in the Forge above belongs to a planet (Saturn 3 through Moon 9); writing in the matching
+  hour, on the matching day, is the classical timing. The verse itself needs none of this — «you do not need any
+  astronomical observations, ascendants or particular times… it is an unsheathed sword» — the hours refine the
+  squares, never the sufficiency.</p>
+</div></section>
+ 
+<section id="works"><div class="container">
+  <div class="eyebrow">الأعمال</div>
+  <h2 class="sec-title">The Works</h2>
+  <div class="sec-sub">the licit program of the treatise — full Arabic, verified counts, sources cited in both editions</div>
+  <div id="works-list" style="max-width:940px"></div>
+<div style="margin-top:34px">
+<div class="eyebrow">علم الحروف</div>
+<h3 style="font-family:var(--disp);font-size:22px;color:var(--bright);margin-bottom:6px">The Science of Letters — element, nature, adab</h3>
+<p class="lede" style="margin-bottom:16px">A strand the wider tradition of ʿilm al-ḥurūf shares with this treatise, carried also in Shams al-Maʿārif and kindred works: each letter carries one of the four elements and a paired nature — the same four courses the Forge above lets you turn a square through. Kept here for study, not for show.</p>
+<div class="grid g2" id="letter-elements" style="max-width:900px;margin-bottom:20px"></div>
+<div class="eyebrow" style="color:var(--sage)">الآداب — conditions the masters set before opening any of this</div>
+<div id="adab-list" style="max-width:820px"></div>
+</div>
+  <div class="sealed" style="margin-top:6px">
+    <div class="t">The Sealed Chamber — what this edition leaves closed, deliberately</div>
+    <p>Roughly a third of the original is sword-work: the seven ways against oppressors, destruction, division,
+    tongue-tying, and coercive taskhīr of named persons. This edition studies that material's arithmetic and
+    withholds its operations — following the book's own fences: «اعلم أن الله سبحانه وتعالى غيور على خلقه» — Allah is
+    jealous over His creation; «فإن من قتل بدعوته كان كمن قتل بسيفه» — whoever kills by his invocation is as one who
+    kills by his sword; «وأن تعفوا أقرب للتقوى» — and that you pardon is nearer to taqwā. The Shādhilī path's greatest
+    karāma is istiqāma. The sword stays in the scabbard; the sufficiency is the whole point.</p>
+  </div>
+</div></section>
+ 
+<section id="path"><div class="container">
+  <div class="eyebrow" style="color:var(--sage)">الأربعون</div>
+  <h2 class="sec-title">The Path of Forty</h2>
+  <div class="sec-sub">the treatise's own daily program, walked one day at a time · everything stays on your device</div>
+  <div id="path-mount"></div>
+  <p class="lede" style="margin-top:26px;font-size:13.5px">Forty days is the tradition's unit of transformation — the khalwa, the arbaʿīniyya.
+  The counts here ascend gently toward the book's own prescription — the verse <b style="color:var(--cream)">450 by day and night</b> — and the final ten days
+  seal each recitation with the sixfold fanqalabū and the single riḍwān, exactly as Bāb 1 closes the foundation. Nothing on this path is operative
+  sword-work; it is the licit daily program of the treatise, nothing more and nothing less. If you miss a day, the day simply stays open — return and continue.</p>
+</div></section>
+ 
+<section id="wird"><div class="container">
+  <div class="eyebrow">الورد</div>
+  <h2 class="sec-title">The Wird</h2>
+  <div class="sec-sub">tap the dial or press space · milestones ring at every hundred · your count stays on your device</div>
+  <div id="wird-targets" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:20px"></div>
+  <div class="wird-wrap">
+    <div class="dial" id="dial">
+      <svg width="280" height="280" viewBox="0 0 280 280">
+        <circle cx="140" cy="140" r="118" fill="#00000055" stroke="#ffffff18" stroke-width="10"></circle>
+        <circle id="dial-arc" cx="140" cy="140" r="118" fill="none" stroke="#5fc9a8" stroke-width="10"
+          stroke-linecap="round" stroke-dasharray="741.4" stroke-dashoffset="741.4"
+          transform="rotate(-90 140 140)" style="transition:stroke-dashoffset .18s"></circle>
+      </svg>
+      <div class="num"><div class="big" id="dial-count">0</div><div class="of" id="dial-of">/ 450</div>
+        <div class="lbl" id="dial-lbl">الآية</div></div>
+    </div>
+    <div style="max-width:440px">
+      <div id="wird-msg">
+        <p style="font-size:14px;color:var(--dim)">Count with presence — «let your concern be intimate discourse with
+        your Lord, for He knows the secret and what is yet more hidden; and do not let your aim in the duʿā be the
+        winning of the request, for then you would be veiled from your Lord.» <span class="mono" style="font-size:10.5px;color:#ffffff55">(Arabic p.5)</span></p>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn sage sm" id="wird-reset">Reset</button>
+        <button class="btn sage sm" id="wird-keep">Keep session</button><button class="btn sage sm" id="wird-export">Export sessions</button>
+      </div>
+      <div id="wird-log" style="margin-top:18px"></div>
+    </div>
+  </div>
+</div></section>
+ 
+<section id="plate"><div class="container">
+  <div class="eyebrow">اللوح</div>
+  <h2 class="sec-title">al-Lawḥ al-Jalīl · The Great Plate</h2>
+  <div class="sec-sub">every wafq of the treatise on one print — ringed by the ninety-nine Names · total abjad 36,808</div>
+  <div class="plate-controls" style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px">
+    <label class="field" style="color:#c9a35cbb">Dedication — فلان بن فلان (optional)
+      <input id="plate-dedication" dir="rtl" style="font-family:var(--ar);font-size:17px;width:230px"></label>
+    <button class="btn" id="plate-dl">Download SVG — print at A2 or larger</button>
+    <button class="btn" onclick="window.print()">Print this plate</button>
+  </div>
+  <p class="lede">Thirteen constructions, all balanced live: the Seal of the Verse, the word square of the verse,
+  the Ikhlāṣ shared wafq, the Great 19×19, the six small seals, the six working names, both 7×7 word squares,
+  the hollow five, Dhū’l-Jalāl, the vocatives of height. Handwritten beats printed — the book asks musk,
+  rose water, and saffron of the one who copies it by hand. Below the plate, the Grand Wafq of the Ninety-Nine Names and their Owner — one hundred boxes, printable on its own.</p>
+  <div class="plate-frame zoomable"><div id="plate-mount"></div></div>
+<div class="sec-sub" style="margin-top:26px">the Grand Wafq of the Names — the Ninety-Nine and their Owner, one hundred boxes</div>
+<div id="names-wafq-mount" class="zoomable" style="margin-top:12px;overflow-x:auto"></div>
+</div></section>
+ 
+<section id="support"><div class="container">
+  <div class="support">
+    <div class="ar-line">﴿مَنْ ذَا الَّذِي يُقْرِضُ اللهَ قَرْضًا حَسَنًا فَيُضَاعِفَهُ لَهُ﴾</div>
+    <h2 class="sec-title" style="font-size:26px">Free, as ṣadaqa jāriya</h2>
+    <p class="lede" style="margin:12px auto 18px;text-align:center">This edition is offered without charge —
+    knowledge of the Verse of Sufficiency should never sit behind a lock. If it has served you and you wish to
+    support the work of verifying, correcting, and building editions like this one, a gift of any size is received
+    with gratitude and duʿāʾ. If not — recite the verse once for this servant and that is more than enough.</p>
+    <div id="support-buttons"></div>
+    <p class="mono" style="font-size:10.5px;color:var(--faint);margin-top:14px">no accounts · no tracking · your wird counts never leave your device</p>
+  </div>
+  <div class="about-edition">
+    <b>How this edition was verified.</b> Every constant on this page is recomputed in your browser each time it loads — no square is an image, and none is trusted from memory.
+    The text rests on two witnesses, the Cairo Arabic printing of 1349 AH and its English translation, read against each other; where they disagreed, the arithmetic decided,
+    and the five corrections are published openly above. The editor is a student of this literature, not a shaykh — nothing here replaces a living teacher,
+    and the ādāb the masters set come before any square.
+  </div>
+</div></section>
+ 
+<footer>
+  السرّ الجليل في خواص حسبنا الله ونعم الوكيل · المسمى بالجواهر المصونة واللآلئ المكنونة<br>
+  whole numbers only, always · handwritten beats printed · the sword stays in the scabbard · أعظم الكرامات الاستقامة<br>
+  <span style="opacity:.7">verified edition — every constant recomputed in your browser on load; if a single square failed its balance, a warning would appear here:</span> <span id="global-verify" style="color:var(--green)">…</span>
+</footer>
+<div class="toast" id="toast"></div>
+<script>
+/* ═══════════ CONFIG — edit these three lines and deploy ═══════════ */
+const CONFIG = {
+  paypal: "https://paypal.me/Alhageezee",    // ← your PayPal.me link (or leave "" to hide the button)
+  otherSupport: "",                           // ← optional second link: Ko-fi, Buy Me a Coffee, cash app, etc.
+  contact: "",                                // ← optional email or link shown in the support box
+};
+ 
+/* ═══════════ ABJAD ENGINE ═══════════ */
+const MASHRIQI={"ا":1,"أ":1,"إ":1,"آ":1,"ٱ":1,"ب":2,"ج":3,"د":4,"ه":5,"ة":5,"و":6,"ز":7,"ح":8,"ط":9,
+"ي":10,"ى":10,"ئ":10,"ك":20,"ل":30,"م":40,"ن":50,"س":60,"ع":70,"ف":80,"ص":90,
+"ق":100,"ر":200,"ش":300,"ت":400,"ث":500,"خ":600,"ذ":700,"ض":800,"ظ":900,"غ":1000,"ء":0,"ؤ":6};
+const MAGHRIBI_DIFF={"ص":60,"ض":90,"س":300,"ظ":800,"غ":900,"ش":1000};
+const stripD=s=>(s||"").replace(/[\u064B-\u065F\u0670\u0640\u06D6-\u06ED]/g,"");
+function abjad(text,system="mashriqi"){const t=stripD(text);let sum=0;const parts=[];
+ for(const ch of t){let v=MASHRIQI[ch];
+  if(system==="maghribi"&&MAGHRIBI_DIFF[ch]!==undefined)v=MAGHRIBI_DIFF[ch];
+  if(v!==undefined){sum+=v;parts.push({ch,v});}}
+ return{sum,parts,count:parts.length};}
+const lettersOf=t=>[...stripD((t||"").replace(/ /g,""))].filter(c=>MASHRIQI[c]!==undefined);
+ 
+/* ═══════════ SQUARE ENGINES — all pre-verified in Node ═══════════ */
+function siamese(n){const g=Array.from({length:n},()=>Array(n).fill(0));let r=0,c=Math.floor(n/2);
+ for(let k=1;k<=n*n;k++){g[r][c]=k;const nr=(r-1+n)%n,nc=(c+1)%n;if(g[nr][nc])r=(r+1)%n;else{r=nr;c=nc;}}return g;}
+const SQ4=[[1,8,10,15],[12,13,3,6],[7,2,16,9],[14,11,5,4]];
+const SQ6=[[6,32,3,34,35,1],[7,11,27,28,8,30],[19,14,16,15,23,24],[18,20,22,21,17,13],[25,29,10,9,26,12],[36,5,33,4,2,31]];
+const SQ8=[[8,58,59,5,4,62,63,1],[49,15,14,52,53,11,10,56],[41,23,22,44,45,19,18,48],[32,34,35,29,28,38,39,25],[40,26,27,37,36,30,31,33],[17,47,46,20,21,43,42,24],[9,55,54,12,13,51,50,16],[64,2,3,61,60,6,7,57]];
+function evenDoubly(n){
+ const g=[];
+ for(let i=0;i<n;i++){g.push([]);for(let j=0;j<n;j++)g[i].push(i*n+j+1);}
+ for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+  const a=(i%4===0||i%4===3),b=(j%4===0||j%4===3);
+  if(a===b){g[i][j]=n*n+1-g[i][j];}
+ }
+ return g;
+}
+function evenSingly(n){
+ const m=n/2,k=(m-1)/2;
+ const S=siamese(m);
+ const mk=function(off){return S.map(function(r){return r.map(function(v){return v+off*m*m;});});};
+ const A=mk(0),B=mk(2),C=mk(3),D=mk(1);
+ const g=Array.from({length:n},function(){return Array(n).fill(0);});
+ for(let i=0;i<m;i++)for(let j=0;j<m;j++){
+  g[i][j]=A[i][j]; g[i][j+m]=B[i][j]; g[i+m][j]=C[i][j]; g[i+m][j+m]=D[i][j];
+ }
+ for(let i=0;i<m;i++)for(let j=0;j<k;j++){const t=g[i][j];g[i][j]=g[i+m][j];g[i+m][j]=t;}
+ const mid=(m-1)/2;
+ {
+  const j=k; const t=g[mid][j]; g[mid][j]=g[mid+m][j]; g[mid+m][j]=t;
+  const j0=0; const t2=g[mid][j0]; g[mid][j0]=g[mid+m][j0]; g[mid+m][j0]=t2;
+ }
+ for(let i=0;i<m;i++)for(let jj=0;jj<k-1;jj++){const j=m-1-jj;const t=g[i][j+m];g[i][j+m]=g[i+m][j+m];g[i+m][j+m]=t;}
+ return g;
+}
+function sealCoords(order,cell){
+ const grid=baseSquare(order);
+ const n=grid.length;
+ const pos=new Array(n*n+1);
+ for(let r=0;r<n;r++)for(let c=0;c<n;c++)pos[grid[r][c]]=[c,r];
+ const pts=[];
+ for(let v=1;v<=n*n;v++){const p=pos[v];pts.push([(p[0]+0.5)*cell,(p[1]+0.5)*cell]);}
+ return {pts:pts,size:n*cell};
+}
+const baseSquare=function(n){
+ if(n===4)return SQ4.map(function(r){return r.slice();});
+ if(n===6)return SQ6.map(function(r){return r.slice();});
+ if(n===8)return SQ8.map(function(r){return r.slice();});
+ if(n%2===1)return siamese(n);
+ if(n%4===0)return evenDoubly(n);
+ return evenSingly(n);
+};
+const magicConstant=n=>(n*(n*n+1))/2;
+const REMAINDER_OK=new Set([3,4,5,7,9]);
+function fitReport(A,n){const M=magicConstant(n);
+ if(!Number.isInteger(A)||A<=0)return{ok:false,why:"enter a whole positive abjad"};
+ if(A<M)return{ok:false,why:`below the ${n}×${n} constant ${M}`};
+ const diff=A-M,rem=diff%n;
+ if(rem!==0&&!REMAINDER_OK.has(n))return{ok:false,why:`remainder ${rem} — cannot absorb it`};
+ return{ok:true,k:Math.floor(diff/n)+1,rem};}
+function wafq(A,n){const fit=fitReport(A,n);if(!fit.ok)return{error:fit.why};
+ const grid=baseSquare(n).map(row=>row.map(v=>{let val=v+(fit.k-1);
+  if(fit.rem&&v>n*n-n)val+=fit.rem;return val;}));
+ return{grid,k:fit.k,rem:fit.rem,target:A};}
+const HOLLOW_PERM=[[0,0],[1,1],[2,3],[3,2],[4,4]];
+function hollow5(A){if(!Number.isInteger(A)||A<65)return{error:"the hollow five begins at 65 — pair smaller names inside the invocation, as the book does with الوهاب (14)"};
+ const d=A-65;const grid=siamese(5).map(r=>r.slice());
+ for(const[r,c]of HOLLOW_PERM)grid[r][c]+=d;return{grid,d,target:A,hollow:true};}
+function checkSums(grid){const rows=grid.map(r=>r.reduce((a,b)=>a+(b??0),0));
+ const cols=grid[0].map((_,c)=>grid.reduce((a,r)=>a+(r[c]??0),0));
+ return{rows,cols,ok:rows.concat(cols).every(s=>s===rows[0])};}
+const cyc=arr=>arr.map((_,r)=>arr.map((_,c)=>arr[(c+r)%arr.length]));
+const rot90=g=>g[0].map((_,c)=>g.map(row=>row[c]).reverse());
+function rotate(g,t){let o=g;for(let i=0;i<((t%4)+4)%4;i++)o=rot90(o);return o;}
+const ELEMENTS=[{key:"fire",ar:"نار",rot:0,hint:"actions & synchronicities — the quickest, touches all others"},
+{key:"air",ar:"هواء",rot:1,hint:"the mind and thought"},
+{key:"earth",ar:"تراب",rot:2,hint:"materia and body — slow, lasting"},
+{key:"water",ar:"ماء",rot:3,hint:"the emotions"}];
+ 
+/* ═══════════ DATA — verified ═══════════ */
+const DIVINE=[["الله","Allāh"],["وكيل","Wakīl"],["ودود","Wadūd"],["حي","Ḥayy"],["وهاب","Wahhāb"],
+["زكي","Zakī"],["ماجد","Mājid"],["مجيب","Mujīb"],["مجيد","Majīd"],["ديان","Dayyān"],
+["حكيم","Ḥakīm"],["ملك","Malik"],["عزيز","ʿAzīz"],["حنان","Ḥannān"],["علي","ʿAlī"],
+["كافي","Kāfī"],["قوي","Qawī"],["لطيف","Laṭīf"],["مؤمن","Muʾmin"],["منان","Mannān"],
+["قيوم","Qayyūm"],["قدوس","Quddūs"],["سلام","Salām"],["حق","Ḥaqq"],["رب","Rabb"],
+["جبار","Jabbār"],["كبير","Kabīr"],["نور","Nūr"],["رحيم","Raḥīm"],["فرد","Fard"],
+["رحمن","Raḥmān"],["صبور","Ṣabūr"],["بصير","Baṣīr"],["رزاق","Razzāq"],["فتاح","Fattāḥ"],
+["متين","Matīn"],["شكور","Shakūr"],["خبير","Khabīr"],["ثابت","Thābit"],["غني","Ghanī"],
+["ظاهر","Ẓāhir"],["سميع","Samīʿ"],["عليم","ʿAlīm"],["حفيظ","Ḥafīẓ"],["حميد","Ḥamīd"],
+["هادي","Hādī"],["معطي","Muʿṭī"],["مغني","Mughnī"],["سلطان","Sulṭān"],["سيف","Sayf"]];
+function nameMap(system){const m=new Map();
+ for(const[ar,tr]of DIVINE){const v=abjad(ar,system).sum;
+  if(!m.has(v))m.set(v,[]);m.get(v).push({ar,tr,v});}return m;}
+let NM=nameMap("mashriqi");
+const NINETY_NINE=("الرحمن الرحيم الملك القدوس السلام المؤمن المهيمن العزيز الجبار المتكبر الخالق البارئ المصور الغفار القهار الوهاب الرزاق الفتاح العليم القابض الباسط الخافض الرافع المعز المذل السميع البصير الحكم العدل اللطيف الخبير الحليم العظيم الغفور الشكور العلي الكبير الحفيظ المقيت الحسيب الجليل الكريم الرقيب المجيب الواسع الحكيم الودود المجيد الباعث الشهيد الحق الوكيل القوي المتين الولي الحميد المحصي المبدئ المعيد المحيي المميت الحي القيوم الواجد الماجد الواحد الأحد الصمد القادر المقتدر المقدم المؤخر الأول الآخر الظاهر الباطن الوالي المتعالي البر التواب المنتقم العفو الرؤوف مالك_الملك ذو_الجلال_والإكرام المقسط الجامع الغني المغني المانع الضار النافع النور الهادي البديع الباقي الوارث الرشيد الصبور").split(" ").map(s=>s.replace(/_/g," "));
+const HASB="حسبنا الله ونعم الوكيل";
+const VERSE_LETTERS=lettersOf(HASB);
+const KHATAM_450=[[149,154,147],[148,150,152],[153,146,151]];
+const IKHLAS_SEGS=[{ar:"قل هو الله احد",v:220},{ar:"الله الصمد",v:231},{ar:"لم يلد",v:114},
+{ar:"ولم يولد",v:126},{ar:"ولم يكن له",v:191},{ar:"كفوا احد",v:120}];
+const W4=["حسبنا","الله","ونعم","الوكيل"];
+const W7Y=["وان","يريدوا","ان","يخدعوك","فان","حسبك","الله"];
+const W7R=["واتبعوا","رضوان","الله","والله","ذو","فضل","عظيم"];
+const W3D=["ذو","الجلال","والاكرام"];
+const W6P=["يامتعال","ياعزيز","ياعظيم","يارفيع","ياعلى","ياكبير"];
+const SIX_SEALS=[{ar:"الله",tr:"Allāh",v:66},{ar:"رحمن",tr:"Raḥmān",v:298},{ar:"رحيم",tr:"Raḥīm",v:258},
+{ar:"قهار",tr:"Qahhār",v:306},{ar:"جبار",tr:"Jabbār",v:206},{ar:"عزيز",tr:"ʿAzīz",v:94}];
+const NAME_SQUARES=[
+{ar:"فتاح",tr:"Fattāḥ",v:489,use:"opening — recited by its value in the rizq invocation"},
+{ar:"كافي",tr:"Kāfī",v:111,use:"sufficiency — يا كافي ×111 against the world's calamities"},
+{ar:"غني",tr:"Ghanī",v:1060,use:"independence through Allah alone — ×1060"},
+{ar:"هادي",tr:"Hādī",v:20,use:"on a silver ring: success in pious acts · «يا هادي اهدني» in darkness"},
+{ar:"خبير",tr:"Khabīr",v:812,use:"iron ring on Friday — awareness of what moves in the world"},
+{ar:"متين",tr:"Matīn",v:500,use:"firmness — mīm from Ḥā Mīm, tāʾ from tabārak, yāʾ from Yā Sīn, nūn from Nūn"}];
+const RIZQ_NAMES=[{ar:"الرزاق",v:308},{ar:"الوهاب",v:14},{ar:"الفتاح",v:489},{ar:"الغني",v:1060},{ar:"المعطي",v:129}];
+const TASHIH=[
+{en:"English p.6: “306 … sayf maslūl (unsheathed sword)”",ar:"العربية ص١٢: ثلاثمائة وستة عشر",fix:"سيف مسلول = 150 + 166 = 316",note:"The Arabic and the arithmetic agree: 316, not 306."},
+{en:"English p.6: “641 … sayf qātil (killer sword)”",ar:"العربية ص١٢: ستمائة وإحدى وثمانين",fix:"سيف قاتل = 150 + 531 = 681",note:"681, not 641."},
+{en:"English p.6: “248 … sayf muḥtadd (furious sword)”",ar:"العربية ص١٢: ستمائة واثنتين",fix:"سيف محتد = 150 + 452 = 602",note:"602, not 248 — the largest slip in the translation."},
+{en:"English p.11: Ikhlāṣ square row shows 111",ar:"لم يلد = ل٣٠+م٤٠+ي١٠+ل٣٠+د٤",fix:"لم يلد = 114 → side = 1002 exactly",note:"With 111 the side gives 999; the book's stated 1002 requires 114."},
+{en:"English p.28: “Monday after the dawn prayer 263 times”",ar:"العربية ص٥١: ثلاثمائة وثلاثة عشر",fix:"٣١٣ — the recurring count of the book",note:"313, not 263 — consistent with every other use of this invocation."}];
+const SIRR_450=[{name:"عليم",tr:"ʿAlīm — the All-Knowing",v:150,gloss:"the first 150: knowledge"},
+{name:"سلطان",tr:"Sulṭān — authority",v:150,gloss:"the second 150: dominion"},
+{name:"سيف",tr:"Sayf — the sword",v:150,gloss:"the third 150: decisive force"}];
+const SWORD_STUDY=[{ar:"سلطان",v:150,way:"الطريقة الأولى"},{ar:"سيف",v:150,way:"الثانية"},
+{ar:"سيف ماحق",v:299,way:"الثالثة"},{ar:"سيف مسلول",v:316,way:"الرابعة (مصححة)"},
+{ar:"سيف قاتل",v:681,way:"الخامسة (مصححة)"},{ar:"سيف محتد",v:602,way:"السادسة (مصححة)"},
+{ar:"سيف باتر",v:753,way:"السابعة"}];
+const TEN_HASBIYAS=[
+{ar:"حَسْبِيَ اللهُ لِدِينِي",en:"Allah suffices me for my religion"},
+{ar:"حَسْبِيَ اللهُ لِمَا أَهَمَّنِي",en:"Allah suffices me against my worries"},
+{ar:"حَسْبِيَ اللهُ لِمَنْ بَغَى عَلَيَّ",en:"Allah suffices me against whoever wrongs me"},
+{ar:"حَسْبِيَ اللهُ لِمَنْ حَسَدَنِي",en:"Allah suffices me against whoever envies me"},
+{ar:"حَسْبِيَ اللهُ لِمَنْ كَادَنِي بِسُوءٍ",en:"Allah suffices me against whoever plots against me"},
+{ar:"حَسْبِيَ اللهُ عِنْدَ الْمَوْتِ",en:"Allah suffices me at death"},
+{ar:"حَسْبِيَ اللهُ عِنْدَ الْمَسْأَلَةِ فِي الْقَبْرِ",en:"Allah suffices me at the questioning in the grave"},
+{ar:"حَسْبِيَ اللهُ عِنْدَ الْمِيزَانِ",en:"Allah suffices me at the Scale"},
+{ar:"حَسْبِيَ اللهُ عِنْدَ الصِّرَاطِ",en:"Allah suffices me at the Bridge"},
+{ar:"حَسْبِيَ اللهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَإِلَيْهِ أُنِيبُ",en:"Allah suffices me; there is no god but He — on Him I rely and to Him I turn"}];
+const MASHISHIYYA=[
+"اللَّهُمَّ صَلِّ عَلَى مَنْ مِنْهُ انْشَقَّتِ الْأَسْرَارُ، وَانْفَلَقَتِ الْأَنْوَارُ، وَفِيهِ ارْتَقَتِ الْحَقَائِقُ، وَتَنَزَّلَتْ عُلُومُ آدَمَ فَأَعْجَزَ الْخَلَائِقَ،",
+"وَلَهُ تَضَاءَلَتِ الْفُهُومُ فَلَمْ يُدْرِكْهُ مِنَّا سَابِقٌ وَلَا لَاحِقٌ، فَرِيَاضُ الْمَلَكُوتِ بِزَهْرِ جَمَالِهِ مُونِقَةٌ، وَحِيَاضُ الْجَبَرُوتِ بِفَيْضِ أَنْوَارِهِ مُتَدَفِّقَةٌ،",
+"وَلَا شَيْءَ إِلَّا وَهُوَ بِهِ مَنُوطٌ، إِذْ لَوْلَا الْوَاسِطَةُ لَذَهَبَ كَمَا قِيلَ الْمَوْسُوطُ، صَلَاةً تَلِيقُ بِكَ مِنْكَ إِلَيْهِ كَمَا هُوَ أَهْلُهُ.",
+"اللَّهُمَّ إِنَّهُ سِرُّكَ الْجَامِعُ الدَّالُّ عَلَيْكَ، وَحِجَابُكَ الْأَعْظَمُ الْقَائِمُ لَكَ بَيْنَ يَدَيْكَ.",
+"اللَّهُمَّ أَلْحِقْنِي بِنَسَبِهِ، وَحَقِّقْنِي بِحَسَبِهِ، وَعَرِّفْنِي إِيَّاهُ مَعْرِفَةً أَسْلَمُ بِهَا مِنْ مَوَارِدِ الْجَهْلِ، وَأَكْرَعُ بِهَا مِنْ مَوَارِدِ الْفَضْلِ،",
+"وَاحْمِلْنِي عَلَى سَبِيلِهِ إِلَى حَضْرَتِكَ حَمْلًا مَحْفُوفًا بِنُصْرَتِكَ، وَاقْذِفْ بِي عَلَى الْبَاطِلِ فَأَدْمَغَهُ،",
+"وَزُجَّ بِي فِي بِحَارِ الْأَحَدِيَّةِ، وَانْشُلْنِي مِنْ أَوْحَالِ التَّوْحِيدِ، وَأَغْرِقْنِي فِي عَيْنِ بَحْرِ الْوَحْدَةِ، حَتَّى لَا أَرَى وَلَا أَسْمَعَ وَلَا أَجِدَ وَلَا أُحِسَّ إِلَّا بِهَا،",
+"وَاجْعَلِ الْحِجَابَ الْأَعْظَمَ حَيَاةَ رُوحِي، وَرُوحَهُ سِرَّ حَقِيقَتِي، وَحَقِيقَتَهُ جَامِعَ عَوَالِمِي، بِتَحْقِيقِ الْحَقِّ الْأَوَّلِ.",
+"يَا أَوَّلُ يَا آخِرُ يَا ظَاهِرُ يَا بَاطِنُ، اسْمَعْ نِدَائِي بِمَا سَمِعْتَ بِهِ نِدَاءَ عَبْدِكَ زَكَرِيَّا، وَانْصُرْنِي بِكَ لَكَ، وَأَيِّدْنِي بِكَ لَكَ، وَاجْمَعْ بَيْنِي وَبَيْنَكَ، وَحُلْ بَيْنِي وَبَيْنَ غَيْرِكَ:",
+"اللهُ، اللهُ، اللهُ ﴿إِنَّ الَّذِي فَرَضَ عَلَيْكَ الْقُرْآنَ لَرَادُّكَ إِلَى مَعَادٍ﴾ ×٣",
+"﴿رَبَّنَا آتِنَا مِنْ لَدُنْكَ رَحْمَةً وَهَيِّئْ لَنَا مِنْ أَمْرِنَا رَشَدًا﴾ ×٣ · ﴿رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ﴾ ×٣",
+"اللَّهُمَّ صَلِّ وَسَلِّمْ عَلَى سَيِّدِنَا مُحَمَّدٍ عَبْدِكَ وَنَبِيِّكَ وَرَسُولِكَ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلِّمْ، عَدَدَ الشَّفْعِ وَالْوَتْرِ وَعَدَدَ كَلِمَاتِ رَبِّنَا التَّامَّاتِ الْمُبَارَكَاتِ.",
+"﴿سُبْحَانَ رَبِّكَ رَبِّ الْعِزَّةِ عَمَّا يَصِفُونَ · وَسَلَامٌ عَلَى الْمُرْسَلِينَ · وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ﴾"];
+const WORKS=[
+{id:"foundation",tag:"الأساس",title:"The Foundation — 450 by day and night",counts:[450,6,1],src:"Bāb 1 · English p.1–2 · Arabic p.3–4",
+ ar:["حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ ×٤٥٠","﴿فَانْقَلَبُوا بِنِعْمَةٍ مِنَ اللهِ وَفَضْلٍ لَمْ يَمْسَسْهُمْ سُوءٌ﴾ ×٦","﴿وَاتَّبَعُوا رِضْوَانَ اللهِ وَاللهُ ذُو فَضْلٍ عَظِيمٍ﴾ ×١ — السابعة تُتمّ"],
+ how:"The count of its letters' value: 450. Whoever keeps it daily is sufficed, guarded, aided, made beloved, and freed of need through the veil of His favor. Seal with the sixfold fanqalabū and the single riḍwān — imperishable protection, kindness at all times."},
+{id:"morning",tag:"الصباح والمساء",title:"Morning & Evening — the 3 + 3 and the ten ḥasbiyas",counts:[3,3,10,7],src:"Preface · English p.1 · Arabic p.2–3",ten:true,
+ ar:["حَسْبِيَ اللهُ وَنِعْمَ الْوَكِيلُ — ٣ حِينَ يُصْبِحُ وَ٣ حِينَ يُمْسِي","العَشْرُ الحَسْبِيَّات بَعْدَ صَلَاةِ الفَجْرِ — خَمْسٌ لِلدُّنْيَا وَخَمْسٌ لِلْآخِرَةِ","«إِذَا قَالَ الْعَبْدُ حَسْبِيَ اللهُ سَبْعَ مَرَّاتٍ قَالَ اللهُ تَعَالَى لَأَكْفِيَنَّهُ»"],
+ how:"Three at dawn and three at dusk keep you in the safety, veil, and protection of Allah. The ten statements after every dawn prayer: five for this life, five for the hereafter — «Allah will be found sufficient toward him and pleased with him.»"},
+{id:"urgent",tag:"المهمات",title:"Urgent Matters — ʿAzīz Kāfī Qawī Laṭīf",counts:[450,450,3],src:"Bāb 1 · English p.2 · Arabic p.4–5",
+ ar:["حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ ×٤٥٠","عَزِيزٌ كَافٍ قَوِيٌّ لَطِيفٌ ×٤٥٠","وَعِنْدَ رَأْسِ كُلِّ مِائَةٍ ×٣: يَا عَزِيزُ أَعِزَّنِي، يَا كَافِي اكْفِنِي، يَا قَوِيُّ قَوِّنِي، يَا لَطِيفُ الْطُفْ بِي فِي أُمُورِي كُلِّهَا وَالْطُفْ بِي فِيمَا نَزَلَ — ثُمَّ اذْكُرْ حَاجَتَكَ"],
+ how:"To repel an adversity swiftly: the verse by its number, then the four names by the same number, pausing at the head of every hundred for the threefold petition, then name the need. عزيز ٩٤ · كافي ١١١ · قوي ١١٦ · لطيف ١٢٩."},
+{id:"honor",tag:"العز",title:"Lasting Honor & Kindness in Hardship",counts:[2,450,450,450],src:"Bāb 1 · English p.2 · Arabic p.5",
+ ar:["تَجْدِيدُ الْوُضُوءِ وَصَلَاةُ رَكْعَتَيْنِ لِلَّهِ عَزَّ وَجَلَّ","الْبَسْمَلَةُ الشَّرِيفَةُ ×٤٥٠ ثُمَّ ﴿الَّذِينَ قَالَ لَهُمُ النَّاسُ … حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ﴾ ×٤٥٠","الصَّلَاةُ عَلَى النَّبِيِّ ﷺ ×٤٥٠ ثُمَّ: يَا عَزِيزُ يَا كَافِي يَا قَوِيُّ يَا لَطِيفُ ×٤٥٠"],
+ how:"For permanent honor, sufficiency, strength, and divine gentleness in severity: ablution, two rakʿahs, then the fourfold 450 with the threefold petition at each hundred, closing with the need."},
+{id:"rizq",tag:"الرزق",title:"Sustenance — Kāfī · Ghanī · Fattāḥ by their values",counts:[450,313,111,1060,489],src:"Bāb 1 · English p.2–4 · Arabic p.6–8",
+ ar:["حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ ×٤٥٠ كُلَّ لَيْلَةٍ ثُمَّ الدُّعَاءُ ×٣١٣:",
+ "يَا كَافِي اكْفِنِي نَوَائِبَ الدُّنْيَا وَمَصَائِبَ الدَّهْرِ وَذُلَّ الْفَقْرِ، اللَّهُمَّ يَا غَنِيُّ أَغْنِنِي بِغِنَاكَ عَمَّنْ سِوَاكَ وَبِجُودِكَ وَفَضْلِكَ عَنْ خَلْقِكَ، فَإِنَّكَ قُلْتَ وَقَوْلُكَ الْحَقُّ الْمُبِينُ ﴿ادْعُونِي أَسْتَجِبْ لَكُمْ﴾ دَعَوْنَاكَ كَمَا أَمَرْتَنَا فَاسْتَجِبْ مِنَّا كَمَا وَعَدْتَنَا،",
+ "اللَّهُمَّ يَا مُغْنِي أَسْأَلُكَ غِنَى الدَّهْرِ إِلَى الْأَبَدِ، اللَّهُمَّ يَا فَتَّاحُ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ وَأَسْبِلْ عَلَيَّ سِتْرَ عِنَايَتِكَ، وَسَخِّرْ لِي خَادِمَ هَذِهِ الْأَسْمَاءِ أَسْتَعِينُ بِهِ عَلَى مَعَايِشِي وَأَمْرِ دِينِي وَدُنْيَايَ وَآخِرَتِي وَعَاقِبَةِ أَمْرِي، وَسَخِّرْهُ لِي كَمَا سَخَّرْتَ الرِّيحَ وَالْإِنْسَ وَالْجِنَّ وَالْوَحْشَ وَالطَّيْرَ لِنَبِيِّكَ سُلَيْمَانَ بْنِ دَاوُدَ عَلَيْهِمَا السَّلَامُ، يَا مَنْ أَمْرُهُ بَيْنَ الْكَافِ وَالنُّونِ ﴿إِنَّمَا أَمْرُهُ إِذَا أَرَادَ شَيْئًا أَنْ يَقُولَ لَهُ كُنْ فَيَكُونُ﴾",
+ "ثُمَّ كُلُّ اسْمٍ بِعَدَدِهِ: يَا كَافِي ×١١١ · يَا غَنِيُّ ×١٠٦٠ · يَا فَتَّاحُ ×٤٨٩ — وَبَعْدَ كُلِّ اسْمٍ دُعَاؤُهُ ×٧"],
+ how:"The prayer is addressed to Allah alone, in Sulaymān's own idiom — asking Him to appoint what He wills. Write the three squares (Fattāḥ · Kāfī · Ghanī) in green for increase of success — with sincere intention, provision arrives from where you do not reckon."},
+{id:"kashf",tag:"العلوم",title:"Revealing Knowledge — the cluster of the Greatest Name",counts:[1000,10,1000],src:"English p.21 · Arabic p.38–39",
+ ar:["حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ ×١٠٠٠","﴿سُبْحَانَكَ لَا عِلْمَ لَنَا إِلَّا مَا عَلَّمْتَنَا إِنَّكَ أَنْتَ الْعَلِيمُ الْحَكِيمُ﴾ ×١٠","يَا هَادِي يَا خَبِيرُ يَا مُبِينُ يَا عَلَّامَ الْغُيُوبِ ×١٠٠٠","وَمَنْ زَادَ: يَا ذَا الْجَلَالِ وَالْإِكْرَامِ، يَا قُدُّوسُ، يَا سَلَامُ، يَا مُؤْمِنُ — فَفِيهَا الِاسْمُ الْأَعْظَمُ بِاتِّفَاقٍ"],
+ how:"The book's own location of the ism al-aʿẓam: whoever keeps these names with the verse — the veils of ignorance thin. Hādī on silver guides; Khabīr on iron informs; Dhū'l-Jalāl, Quddūs, Salām, Muʾmin complete the Greatest Name by sound transmission."},
+{id:"saturday",tag:"المحبة",title:"The Saturday 41 — affection by Q 9:129",counts:[41],src:"English p.9 · Arabic p.18",
+ ar:["حَسْبِيَ اللهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ ×٤١ — يَوْمَ السَّبْتِ، بِنِيَّةِ عَطْفِ إِنْسَانٍ"],
+ how:"The closing verse of al-Tawba, 41 times on Saturday, intending goodwill and warmth. Kept here in its devotional register: softening, reconciliation, licit affection — never coercion of a will."},
+{id:"fear",tag:"الأمان",title:"Against Fear — the Sunrise Litany of Victory",counts:[450,7],src:"English p.19–20 · Arabic p.37",
+ ar:["بَعْدَ تِلَاوَةِ الْآيَةِ بِالْعَدَدِ الْمَعْلُومِ، سَبْعًا عِنْدَ طُلُوعِ الشَّمْسِ:",
+ "أَشْرَقَ نُورُ اللهِ، وَظَهَرَ كَلَامُ اللهِ، وَثَبَتَ أَمْرُ اللهِ، وَنَفَذَ حُكْمُ اللهِ، اسْتَعَنْتُ بِاللهِ، تَوَكَّلْتُ عَلَى اللهِ، مَا شَاءَ اللهُ، لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ،",
+ "تَحَصَّنْتُ بِخَفِيِّ لُطْفِ اللهِ، وَبِلَطِيفِ صُنْعِ اللهِ، وَبِجَمِيلِ سِتْرِ اللهِ، وَبِعَظِيمِ ذِكْرِ اللهِ، وَبِقُوَّةِ سُلْطَانِ اللهِ،",
+ "دَخَلْتُ فِي كَنَفِ اللهِ، وَاسْتَجَرْتُ بِرَسُولِ اللهِ ﷺ، بَرِئْتُ مِنْ حَوْلِي وَقُوَّتِي، وَاسْتَعَنْتُ بِحَوْلِ اللهِ وَقُوَّتِهِ،",
+ "اللَّهُمَّ اسْتُرْنِي فِي نَفْسِي وَأَهْلِي وَمَالِي وَوَلَدِي بِسِتْرِكَ الَّذِي سَتَرْتَ بِهِ ذَاتَكَ فَلَا عَيْنٌ تَرَاكَ، وَاحْجُبْنِي عَنِ الْقَوْمِ الظَّالِمِينَ بِقُوَّتِكَ يَا قَوِيُّ يَا مَتِينُ — حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ الْعَلِيِّ الْعَظِيمِ"],
+ how:"Tried and tested for protection from every feared thing — seven times at sunrise after the verse by its number. Veiling, not violence: the litany asks to be hidden, guarded, and sufficed."},
+{id:"sorrow",tag:"الفرج",title:"Relief of Sorrow & the Captive",counts:[450,7],src:"English p.16 · Arabic p.32",
+ ar:["حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ ×٤٥٠ ثُمَّ الدُّعَاءُ ×٧ — وَالْفَرَجُ يَأْتِي بِإِذْنِ اللهِ تَعَالَى",
+ "وَلِمَنْ خَافَ: اللَّهُمَّ إِنِّي أَسْأَلُكَ بِسِرِّ الذَّاتِ وَبِذَاتِ السِّرِّ، هُوَ أَنْتَ وَأَنْتَ هُوَ، احْتَجَبْتُ بِنُورِ اللهِ وَبِنُورِ عَرْشِ اللهِ وَبِكُلِّ اسْمٍ لِلَّهِ مِنْ عَدُوِّي وَعَدُوِّ اللهِ، خَتَمْتُ عَلَى نَفْسِي وَدِينِي وَأَهْلِي وَوَلَدِي وَجَمِيعِ مَا أَعْطَانِي رَبِّي بِخَاتَمِ اللهِ الْقُدُّوسِ الْمَنِيعِ الَّذِي خَتَمَ بِهِ أَقْطَارَ السَّمَاوَاتِ وَالْأَرْضِ — حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللهِ الْعَلِيِّ الْعَظِيمِ"],
+ how:"For distress and for freeing the wrongly held: the verse by its number and the sevenfold sealing prayer. «Whoever keeps this is relieved, and Allah will open to him the door of arrival.»"},
+{id:"mashish",tag:"الفتح والقرب",title:"Ṣalāt al-Fatḥ wa'l-Qurb — the Prayer of Ibn Mashīsh",counts:[1],src:"Chapter 5 · English p.12–13 · Arabic p.25",gold:true,ar:MASHISHIYYA,
+ how:"«Whoever keeps it, Allah opens to him the door of arrival and nearness to the Prophet ﷺ; let the seeker persist in it and he will see blessings.» The summit of the book — the compressed doctrine of the ḥaqīqa muḥammadiyya: the wāsiṭa, the Supreme Veil, the oceans of aḥadiyya. Read slowly; this is the chapter the whole treatise protects."}];
+const WIRD_TARGETS=[
+{n:450,label:"الآية · 450",milestone:"رأس المائة ×٣: يَا عَزِيزُ أَعِزَّنِي، يَا كَافِي اكْفِنِي، يَا قَوِيُّ قَوِّنِي، يَا لَطِيفُ الْطُفْ بِي"},
+{n:313,label:"الدعاء · 313"},{n:111,label:"يا كافي · 111"},{n:489,label:"يا فتاح · 489"},
+{n:1060,label:"يا غني · 1060",milestone:"رأس المائة: يَا غَنِيُّ أَغْنِنِي بِغِنَاكَ عَمَّنْ سِوَاكَ"},
+{n:100,label:"الصلاة على النبي ﷺ · 100"},{n:41,label:"حسبي الله… العرش · 41"},{n:19,label:"بعدد الحروف · 19"},{n:7,label:"حسبي الله · 7"}];
+ 
+/* ═══════════ PLANETS · HOURS — Nār wa Khātam ═══════════ */
+const PLANETS={
+ saturn:{name:"Saturn · زحل",order:3,day:"Saturday",angel:"ʿAzrāʾīl",metal:"lead",incense:"amber & Syrian rue",theme:"protection · patience · knowledge",hue:"#8b7fb8",glyph:"♄"},
+ jupiter:{name:"Jupiter · المشتري",order:4,day:"Thursday",angel:"Isrāfīl",metal:"zinc",incense:"mastic",theme:"abundance · reward",hue:"#5f8fe8",glyph:"♃"},
+ mars:{name:"Mars · المريخ",order:5,day:"Tuesday",angel:"Samsamāʾīl",metal:"iron",incense:"red & white sandalwood",theme:"willpower · victory",hue:"#e8734f",glyph:"♂"},
+ sun:{name:"Sun · الشمس",order:6,day:"Sunday",angel:"Rūqyāʾīl",metal:"gold",incense:"sandarac & oud",theme:"victory · the healthy ego",hue:"#e8b84f",glyph:"☉"},
+ venus:{name:"Venus · الزهرة",order:7,day:"Friday",angel:"ʿAnāʾīl",metal:"copper",incense:"clove & frankincense",theme:"love · luxury inner & outer",hue:"#5fc98f",glyph:"♀"},
+ mercury:{name:"Mercury · عطارد",order:8,day:"Wednesday",angel:"Mīkāʾīl",metal:"mercury",incense:"benzoin",theme:"communication · trade · travel",hue:"#b58fe8",glyph:"☿"},
+ moon:{name:"Moon · القمر",order:9,day:"Monday",angel:"Jibrīl",metal:"silver",incense:"cubeb & deer musk",theme:"emotion · intuition — fastest to the earth",hue:"#c9d2e0",glyph:"☾"}};
+const BY_ORDER=Object.fromEntries(Object.values(PLANETS).map(p=>[p.order,p]));
+const CHALDEAN=["saturn","jupiter","mars","sun","venus","mercury","moon"];
+const DAY_RULERS=["sun","moon","mars","mercury","jupiter","venus","saturn"];
+function planetaryHours(now,sunrise,sunset){
+ const mk=t=>{const[h,m]=t.split(":").map(Number);const d=new Date(now);d.setHours(h,m,0,0);return d;};
+ let d0=mk(sunrise),d1=mk(sunset);
+ if(now<d0){d0=new Date(d0.getTime()-86400000);d1=new Date(d1.getTime()-86400000);}
+ const nextSr=new Date(d0.getTime()+86400000);
+ const dayLen=(d1-d0)/12,nightLen=(nextSr-d1)/12;
+ const startIdx=CHALDEAN.indexOf(DAY_RULERS[d0.getDay()]);
+ const hours=[];
+ for(let i=0;i<24;i++){
+  const start=i<12?new Date(d0.getTime()+i*dayLen):new Date(d1.getTime()+(i-12)*nightLen);
+  const end=i<12?new Date(d0.getTime()+(i+1)*dayLen):new Date(d1.getTime()+(i-11)*nightLen);
+  hours.push({i:i+1,planet:CHALDEAN[(startIdx+i)%7],start,end,night:i>=12});}
+ return{hours,ruler:DAY_RULERS[d0.getDay()]};}
+const fmtT=d=>d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+ 
+/* ═══════════ SAFE STORAGE + HELPERS ═══════════ */
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},
+ set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,"&").replace(/</g,"<").replace(/>/g,">").replace(/"/g,""");
+function toast(msg){const t=$("#toast");t.textContent=msg;t.style.display="block";
+ clearTimeout(toast._t);toast._t=setTimeout(()=>t.style.display="none",2600);}
+ 
+/* ═══════════ RENDERERS ═══════════ */
+function numSquareHTML(grid,{big=false,hollow=false,ember=false,reveal=true}={}){
+ const n=grid.length,ctr=Math.floor(n/2);
+ const cs=big?(n<=4?74:n<=6?58:n<=7?50:n<=9?42:n<=13?36:n<=16?30:26):(n<=4?56:n<=6?46:n<=7?40:n<=9?34:n<=13?28:n<=16?24:20);
+ let h=`<div class="sq${ember?" ember":""}">`;
+ for(let r=0;r<n;r++){h+='<div class="r">';
+  for(let c=0;c<n;c++){const v=grid[r][c];
+   const isH=hollow&&r===ctr&&c===ctr;
+   const names=!isH?NM.get(v):null;
+   const cls=isH?"c hollow":names?(reveal?"c named flip":"c named"):"c";
+   const title=names?names.map(x=>`${x.tr} (${x.ar}) = ${v}`).join(" · "):isH?"the Name of Allah holds the hollow center — its place counts 13":"";
+   h+=`<div class="${cls}" style="width:${cs}px;height:${cs}px" title="${esc(title)}" ${names?'data-flip="1"':""}>`;
+   if(isH)h+=`<span class="w" style="font-size:${cs*0.44}px">الله</span><span class="v" style="opacity:.6">${v}</span>`;
+   else if(names&&reveal)h+=`<span class="w" style="font-size:${cs*0.4}px;color:inherit">${names[0].ar}</span><span class="v">${v}</span>`;
+   else h+=`<span class="n" style="font-size:${cs*0.28}px">${v}</span>`;
+   h+="</div>";}
+  h+="</div>";}
+ return h+"</div>";}
+function textSquareHTML(grid,{cell=58,chip=true,ember=false,fs=0}={}){
+ let h=`<div class="sq${ember?" ember":""}">`;
+ for(const row of grid){h+='<div class="r">';
+  for(const w of row){h+=`<div class="c" style="width:${cell}px;height:${cell}px">
+   <span class="w" style="font-size:${fs||Math.min(cell*0.36,21)}px">${esc(w)}</span>${chip?`<span class="v">${abjad(w).sum}</span>`:""}</div>`;}
+  h+="</div>";}
+ return h+"</div>";}
+function okChip(k,extra){return `<div class="ok">✓ verified live — rows & columns = ${k}${extra?` · ${extra}`:""}</div>`;}
+ 
+/* ═══════════ HERO + MAQĀM ═══════════ */
+(function(){
+ const words=HASB.split(" ");
+ $("#hero-verse").innerHTML="﴿"+words.map(w=>`<span data-v="${abjad(w).sum}">${w}</span>`).join(" ")+"﴾";
+ $("#letter-anatomy").innerHTML=abjad(HASB).parts.map(p=>
+  `<div class="lt"><div class="g">${p.ch}</div><div class="v">${p.v}</div></div>`).join("");
+ const s450=$("#sirr450");if(s450)s450.innerHTML=SIRR_450.map(x=>`<div class="card" style="text-align:center;border-color:#e8b84f55">
+  <div class="ar" style="font-size:30px;color:var(--gold)">${x.name}</div>
+  <div class="mono" style="font-size:20px">${x.v}</div>
+  <div style="font-size:12.5px;color:var(--dim);margin-top:4px">${x.tr} — ${x.gloss}</div></div>`).join("");
+ $("#tashih").innerHTML=TASHIH.map(t=>`<div class="fix"><div class="en">${esc(t.en)}</div>
+  <div class="arr">${t.ar}</div><div class="m">${esc(t.fix)}</div><div class="n">${esc(t.note)}</div></div>`).join("");
+ $("#swords").innerHTML=SWORD_STUDY.map(s=>`<div style="border:1px solid #ffffff22;background:#00000044;padding:8px 12px;border-radius:2px">
+  <span class="ar" style="font-size:17px">${s.ar}</span>
+  <span class="mono" style="font-size:13px;color:var(--gold);margin:0 8px">${s.v}</span>
+  <span class="mono" style="font-size:9.5px;color:var(--faint)">${s.way}</span></div>`).join("");
+})();
+ 
+/* ═══════════ ATLAS ═══════════ */
+(function(){
+ const g19=cyc(VERSE_LETTERS), ikhlas=cyc(IKHLAS_SEGS.map(s=>s.v)), h5=siamese(5);
+ const g19html=(()=>{let h='<div class="sq" style="padding:4px">';
+  for(let r=0;r<19;r++){h+='<div class="r">';
+   for(let c=0;c<19;c++){const on=(c+r)%19===0;
+    h+=`<div class="c" style="width:16px;height:16px;border-width:.5px${on?";background:#c9a35c1c":""}"><span class="w" style="font-size:10px;color:${on?"var(--brass)":"#ece6d8aa"}">${g19[r][c]}</span></div>`;}
+   h+="</div>";}return h+"</div>";})();
+ const cards=[
+ {t:"خاتم الآية — Seal of the Verse · 146–154",s:"Arabic p.55 · fully magic: rows, columns, and BOTH diagonals = 450",
+  html:numSquareHTML(KHATAM_450,{big:true})+okChip(450,"diagonals close on 450 too — a perfect 3×3"),
+  d:"Nine consecutive numbers around the center 150 — عليم · سلطان · سيف made visible. «Written on white silk, censed with sweet incense, and carried, it has a great effect in all his works.»"},
+ {t:"وفق الكلمات ٤×٤ — the Word Square of the Verse",s:"English p.9–10 · Arabic p.18–20 · every row = 450 by letters",
+  html:textSquareHTML(cyc(W4),{cell:78})+okChip(450,"each row & column carries the whole verse"),
+  d:"The four words cycled so every row and column holds the complete verse — and therefore sums to 450 exactly. The square the treatise returns to more than any other."},
+ {t:"وفق ﴿وإن يريدوا أن يخدعوك﴾ ٧×٧",s:"English p.2 · Arabic p.5 · rows = 1336 — the scan's hand-written margin",
+  html:textSquareHTML(cyc(W7Y),{cell:52,chip:false})+okChip(1336,"an annotator of the printed copy reached this by hand"),
+  d:"«If one writes this square on paper and carries it, the operation will be more successful.» Anfāl 62 — sufficiency against deception itself."},
+ {t:"وفق ﴿واتبعوا رضوان الله﴾ ٧×٧",s:"English p.26 · Arabic p.49 · rows = 4317 — the square of reconciliation",
+  html:textSquareHTML(cyc(W7R),{cell:52,chip:false})+okChip(4317),
+  d:"«Written on deer skin with musk and saffron, washed off, and given to two rivals to drink — they will reconcile», the verse recited over it 1000 times. The square of ṣulḥ."},
+ {t:"وفق الإخلاص ٦×٦ — the Shared Wafq",s:"English p.11 · Arabic p.21–22 · side = 1002 (the English 111 corrected to 114)",
+  html:numSquareHTML(ikhlas)+okChip(1002)+`<div dir="rtl" style="display:flex;flex-wrap:wrap;gap:5px;margin-top:8px">`+
+   IKHLAS_SEGS.map(s=>`<span class="chip ar" style="font-size:13.5px">${s.ar} <span class="mono" style="color:var(--brass);font-size:10.5px">${s.v}</span></span>`).join("")+"</div>",
+  d:"Each first-row cell is a segment of Sūrat al-Ikhlāṣ by value; the whole sūra circulates through every row and column. The fourteen-night practice of the white cotton bag rests on this square."},
+ {t:"الوفق الأعظم ١٩×١٩ — the Great Square",s:"English p.8–9 · Arabic p.17 · rows AND columns = 450",
+  html:g19html+okChip(450,"19 letters cycle — rows and columns both close on 450"),
+  d:"«Written on pure parchment with musk, rose water, and saffron, placed beneath the pillow, the verse recited over it nightly» — ḥāʾ running the whole diagonal."},
+ {t:"الخمس خالي الوسط — the Hollow Five",s:"English p.20–24 · Arabic p.38–44 · side = 65 · the Name in the courtyard",
+  html:numSquareHTML(h5,{hollow:true,big:true})+okChip(65,"the Name holds the center"),
+  d:"The book's favorite engine: a 5×5 of side 65 with the center given to اسم الجلالة «along with what you want.» The Forge below lifts a broken diagonal to any name-value — الرزاق ٣٠٨ · الفتاح ٤٨٩ · الغني ١٠٦٠ · المعطي ١٢٩ — center untouched."},
+ {t:"الخواتم الستة — the Six Small Seals",s:"English p.14 · Arabic p.27 · each row = the Name's own value",
+  html:`<div style="display:flex;flex-wrap:wrap;gap:10px">`+SIX_SEALS.map(s=>
+   `<div style="text-align:center">${textSquareHTML(cyc([...s.ar]),{cell:34,chip:false})}<div class="mono" style="font-size:10.5px;color:var(--brass);margin-top:4px">${s.tr} · ${s.v}</div></div>`).join("")+"</div>",
+  d:"«Whoever seeks leadership keeps the verse and carries the six small seals by the number of the names, followed by the seal of the verse.» الله ٦٦ · رحمن ٢٩٨ · رحيم ٢٥٨ · قهار ٣٠٦ · جبار ٢٠٦ · عزيز ٩٤."},
+ {t:"أوفاق الأسماء — the Working Names",s:"Fattāḥ · Kāfī · Ghanī · Hādī · Khabīr · Matīn — rows = the value",
+  html:`<div style="display:flex;flex-wrap:wrap;gap:10px">`+NAME_SQUARES.map(s=>
+   `<div style="text-align:center">${textSquareHTML(cyc([...s.ar]),{cell:34,chip:false})}<div class="mono" style="font-size:10.5px;color:var(--brass);margin-top:4px">${s.tr} · ${s.v}</div></div>`).join("")+"</div>"+
+   `<div class="d">`+NAME_SQUARES.map(s=>`<div style="margin-bottom:3px"><b style="color:var(--cream)">${s.tr}</b> — ${s.use}</div>`).join("")+"</div>",
+  d:""},
+ {t:"وفق ذي الجلال والإكرام ٣×٣",s:"English p.22 · Arabic p.41 · rows = 1100",
+  html:textSquareHTML(cyc(W3D),{cell:84,chip:false,fs:15})+okChip(1100),
+  d:"«It gathers all the attributes of praise» — on an olive-wood cup with honey ×313 the land prospers even unplanted; on lead in a fishing net the catch increases; by a sleeper's head, he wakes for the vigil."},
+ {t:"وفق الجاه ٦×٦ — the Vocatives of Height",s:"English p.28 · Arabic p.51 · rows = 2423 · Monday after fajr ×313 (corrected)",
+  html:textSquareHTML(cyc(W6P),{cell:58,chip:false,fs:13})+okChip(2423,"متعال ٥٤١ · عزيز ٩٤ · عظيم ١٠٢٠ · رفيع ٣٦٠ · علي ١١٠ · كبير ٢٣٢ + يا"),
+  d:"«O Allah, I ask You by the exaltedness of Your position… make me great in their eyes and make them love me» — dignity through Him, not over anyone."},
+ {t:"أسماء الرزق الخمسة — the Five Names of Provision",s:"English p.20 · Arabic p.38 · each on the Hollow Five by its value",
+  html:`<div style="display:flex;flex-wrap:wrap;gap:8px">`+RIZQ_NAMES.map(s=>
+   `<div style="border:1px solid #c9a35c44;background:#00000044;padding:9px 13px;border-radius:2px;text-align:center">
+    <div class="ar" style="font-size:21px">${s.ar}</div><div class="mono" style="font-size:12px;color:var(--brass)">${s.v}</div></div>`).join("")+"</div>",
+  d:"«Write them in 5×5 squares with Allah's name in the center along with your need… the number of days you recite it is eight.» Send any value to the Forge's Hollow Five — الوهاب (14) sits below 65, so the book pairs it inside the invocation rather than alone on a square."}];
+ $("#atlas-grid").innerHTML=cards.map(c=>`<div class="card"><div class="t">${c.t}</div><div class="s">${c.s}</div>${c.html}${c.d?`<div class="d">${c.d}</div>`:""}</div>`).join("");
+ // live global verification
+ let allOK=checkSums(KHATAM_450).ok&&checkSums(ikhlas).ok&&checkSums(h5).ok;
+ for(const ws of [W4,W7Y,W7R,W3D,W6P])allOK=allOK&&checkSums(cyc(ws).map(r=>r.map(w=>abjad(w).sum))).ok;
+ allOK=allOK&&checkSums(g19.map(r=>r.map(ch=>MASHRIQI[ch]))).ok&&abjad(HASB).sum===450&&abjad(HASB).count===19;
+ $("#global-verify").textContent=allOK?"all constants verified ✓":"VERIFICATION FAILED — do not use this copy";
+ if(!allOK)$("#global-verify").style.color="var(--warn)";
+})();
+ 
+/* ═══════════ FORGE ═══════════ */
+(function(){
+ let srcMode="name",engine="classic",order=5,elem=0,reveal=true;
+ const PRESETS=[["Ḥasbunallāh · ٤٥٠","حسبنا الله ونعم الوكيل"],["Bismillāh · ٧٨٦","بسم الله الرحمن الرحيم"],
+  ["ʿAzīz Kāfī Qawī Laṭīf · ٤٥٠","عزيز كافي قوي لطيف"],["Fattāḥ · ٤٨٩","فتاح"],["Kāfī · ١١١","كافي"],
+  ["Ghanī · ١٠٦٠","غني"],["Razzāq · ٣٠٨","رزاق"],["Salāmun qawlan · ٨١٨","سلام قولا من رب رحيم"],
+  ["Hādī Khabīr Mubīn ʿAllām al-Ghuyūb","هادي خبير مبين علام الغيوب"]];
+ $("#f-presets").innerHTML=PRESETS.map((p,i)=>`<button class="btn ember sm" data-preset="${i}">${p[0]}</button>`).join("");
+ function A(){if(srcMode==="number"){const n=parseInt(String($("#f-num").value).replace(/[^\d]/g,""),10);return Number.isFinite(n)?n:0;}
+  return abjad($("#f-text").value).sum;}
+ function render(){
+  const a=A();
+  $("#f-A").textContent=a;
+  $("#f-meta").textContent=srcMode!=="number"?` · ${abjad($("#f-text").value).count} letters · Mashriqī`:"";
+  $("#f-text-wrap").style.display=srcMode==="number"?"none":"flex";
+  $("#f-num-wrap").style.display=srcMode==="number"?"flex":"none";
+  ["m-name","m-number","m-letters"].forEach(id=>$("#"+id).classList.toggle("on",
+   (id==="m-name"&&srcMode==="name")||(id==="m-number"&&srcMode==="number")||(id==="m-letters"&&srcMode==="letters")));
+  $("#e-classic").classList.toggle("on",engine==="classic");
+  $("#e-hollow").classList.toggle("on",engine==="hollow5");
+  $("#f-fit-wrap").style.display=(srcMode!=="letters"&&engine==="classic")?"block":"none";
+  const out=$("#f-out"),note=$("#f-note");
+  if(srcMode==="letters"){
+   const L=lettersOf($("#f-text").value);
+   if(L.length<3||L.length>9){out.innerHTML=`<div style="color:var(--warn);max-width:420px">Letters mode fills each row and column with the name itself — give 3 to 9 Arabic letters (فتاح builds the book's own opening square).</div>`;note.innerHTML="";return;}
+   const g=cyc(L),sums=checkSums(g.map(r=>r.map(ch=>abjad(ch).sum)));
+   out.innerHTML=textSquareHTML(g,{cell:58,ember:true})+okChip(sums.rows[0],"the name lives in every row and column");
+   note.innerHTML=`<div style="border-left:2px solid #e8734f66;padding-left:12px;font-style:italic;font-size:13.5px">The malfūẓī way — each row is the name spelled out, so the balance is the name's own value, repeated as often as it has letters.</div>`;
+   return;}
+  const res=engine==="hollow5"?hollow5(a):wafq(a,order);
+  if(engine==="classic"){
+   $("#f-fits").innerHTML=[3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].map(n=>{const f=fitReport(a,n);const p=BY_ORDER[n]||{hue:"#c9a35c",glyph:"⟡"};
+    return `<div class="fitcell${f.ok?"":" no"}" data-order="${n}" style="${order===n?`border-color:${p.hue};background:${p.hue}22`:`border-color:${p.hue}44`}">
+     <div class="p" style="color:${p.hue}">${p.glyph} ${n}×${n} ${Object.keys(PLANETS).find(k=>PLANETS[k].order===n)||"extended"}</div>
+     <div class="f" style="color:${f.ok?"var(--green)":"#e86a52aa"}">${f.ok?`✓ starts ${f.k}${f.rem?` · lift +${f.rem}`:""}`:`✗ ${f.why}`}</div></div>`;}).join("");
+   $("#f-elems").innerHTML=ELEMENTS.map((e,i)=>`<button class="btn ember sm${elem===i?" on":""}" data-elem="${i}">${e.key} · ${e.ar}</button>`).join("")+
+    `<button class="btn ember sm${reveal?" on":""}" id="f-reveal">${reveal?"names revealed":"reveal divine names"}</button>`;}
+  if(res.error){out.innerHTML=`<div style="color:var(--warn);max-width:460px;font-size:15px">${a} — ${res.error}.</div>`;note.innerHTML="";return;}
+  const shown=engine==="hollow5"?res.grid:rotate(res.grid,ELEMENTS[elem].rot);
+  const found=new Map();shown.flat().forEach(v=>{const ns=NM.get(v);if(ns)ns.forEach(x=>found.set(x.tr,x));});
+  const names=[...found.values()];
+  out.innerHTML=numSquareHTML(shown,{big:true,hollow:engine==="hollow5",ember:true,reveal})+
+   okChip(a,engine==="hollow5"?"the Name holds the center":ELEMENTS[elem].key+" orientation")+
+   `<div class="mono" style="font-size:11px;color:var(--faint);margin-top:4px">${
+    engine==="hollow5"?`base 65 · broken diagonal lifted +${res.d} · center is the Name's courtyard (place-value 13)`
+    :`(A − ${magicConstant(order)-order}) ÷ ${order} → first number ${res.k}${res.rem?` · remainder ${res.rem} lifted onto the last ${order}`:""}`}</div>`+
+   (names.length?`<div style="margin-top:10px;max-width:480px;font-size:13.5px;color:var(--dim)">
+    <span class="mono" style="color:var(--ember);font-size:11px;letter-spacing:.12em">NAMES DWELLING IN THIS SQUARE — </span>${
+    names.map(x=>`${x.ar} ${x.tr} (${x.v})`).join(" · ")} — hover any glowing cell.</div>`:"");
+  note.innerHTML=`<div style="border-left:2px solid #e8734f66;padding-left:12px;font-style:italic;font-size:13.5px">${
+   engine==="hollow5"?"The book's own construction: «write them in 5×5 squares, with Allah's name in the center along with what you want.» The lift travels a broken diagonal so the courtyard is never disturbed."
+   :"Fill chronologically from the first number — the fire way, quickest of the elements. Cells that glow hold a divine name on their exact abjad; write the name in that box to infuse it."}</div>`;}
+ document.addEventListener("click",e=>{
+  const p=e.target.closest("[data-preset]");if(p){srcMode="name";$("#f-text").value=PRESETS[+p.dataset.preset][1];render();return;}
+  const fc=e.target.closest(".fitcell:not(.no)");if(fc){order=+fc.dataset.order;render();return;}
+  const el=e.target.closest("[data-elem]");if(el){elem=+el.dataset.elem;render();return;}
+  if(e.target.id==="f-reveal"){reveal=!reveal;render();return;}
+  if(e.target.id==="m-name"){srcMode="name";render();}
+  if(e.target.id==="m-number"){srcMode="number";render();}
+  if(e.target.id==="m-letters"){srcMode="letters";render();}
+  if(e.target.id==="e-classic"){engine="classic";render();}
+  if(e.target.id==="e-hollow"){engine="hollow5";render();}});
+ $("#f-text").addEventListener("input",render);
+ $("#f-num").addEventListener("input",render);
+ render();
+})();
+ 
+/* ═══════════ WORKS ═══════════ */
+(function(){
+ $("#works-list").innerHTML=WORKS.map(w=>`<div class="work${w.gold?" gold":""}" id="wk-${w.id}">
+  <div class="head" data-toggle="${w.id}">
+   <div><span class="tag">${w.tag}</span><span class="name">${esc(w.title)}</span></div>
+   <div class="counts">${w.counts.map(c=>`<span>×${c}</span>`).join("")}</div></div>
+  <div class="body">
+   <div class="artext">${w.ar.map(l=>`<div>${l}</div>`).join("")}</div>
+   ${w.ten?`<div class="grid g2" style="margin-top:12px">`+TEN_HASBIYAS.map((h,i)=>
+    `<div style="border:1px solid #ffffff1c;background:#00000033;padding:8px 11px;border-radius:2px">
+     <div class="ar" style="font-size:16.5px;direction:rtl">${i+1}. ${h.ar}</div>
+     <div style="font-size:11.5px;color:var(--faint);margin-top:2px">${h.en}</div></div>`).join("")+"</div>":""}
+   <div class="how">${esc(w.how)}</div><div class="src">${esc(w.src)}</div></div></div>`).join("");
+ $("#wk-foundation").classList.add("open");
+ document.addEventListener("click",e=>{const h=e.target.closest("[data-toggle]");if(!h)return;
+  const el=$("#wk-"+h.dataset.toggle);el.classList.toggle("open");});
+})();
+
+/* ═══════════ SCIENCE OF LETTERS + ADAB ═══════════ */
+(function(){
+const LETTER_ELEMENTS=[
+{el:"fire",ar:"نار",hue:"var(--ember)",letters:["ا","ه","ط","م","ف","ش","ذ"]},
+{el:"air",ar:"هواء",hue:"var(--gold)",letters:["ب","و","ي","ن","ص","ت","ظ"]},
+{el:"water",ar:"ماء",hue:"var(--sage)",letters:["ج","ز","ك","س","ق","ث","غ"]},
+{el:"earth",ar:"تراب",hue:"var(--brass)",letters:["د","ح","ل","ع","ر","خ","ض"]}];
+const ADAB_POINTS=[
+"Ritual purity and a settled heart before beginning — the letters are opened, not seized.",
+"Ask of Allah alone through His names; the square is a means, never a mover in itself.",
+"Keep the count given, in the hour given, without doubting partway through.",
+"Seek only licit benefit and the warding of harm — never to injure, coerce, or part two people wrongfully.",
+"Patience while a wafq is carried; its fruit is timed by Allah, not by the one who wears it.",
+"Whatever unveils itself along the way belongs to Allah — give thanks, and continue without vanity."];
+const host=$("#letter-elements");
+if(host)host.innerHTML=LETTER_ELEMENTS.map(function(g){
+return '<div class="card" style="text-align:center"><div class="t" style="color:'+g.hue+'">'+g.ar+'</div><div class="s">'+g.el+'</div><div class="ar" style="font-size:22px;letter-spacing:4px;margin-top:8px">'+g.letters.join(" ")+'</div></div>';
+}).join("");
+const al=$("#adab-list");
+if(al)al.innerHTML=ADAB_POINTS.map(function(p,i){return '<div style="display:flex;gap:10px;margin-bottom:8px;font-size:13.5px;color:var(--dim)"><span class="mono" style="color:var(--sage)">'+(i+1)+'.</span><span>'+esc(p)+'</span></div>';}).join("");
+})();
+ 
+/* ═══════════ WIRD ═══════════ */
+(function(){
+ let target=WIRD_TARGETS[0],count=0;
+ const C=2*Math.PI*118;
+ let sessions=store.get("sirr-wird")||[];
+ function renderTargets(){$("#wird-targets").innerHTML=WIRD_TARGETS.map((t,i)=>
+  `<button class="btn sage sm${t.label===target.label?" on":""}" data-wt="${i}">${t.label}</button>`).join("");}
+ function renderLog(){$("#wird-log").innerHTML=sessions.length?
+  `<div class="eyebrow" style="color:var(--sage)">Sessions kept — ${sessions.length}</div>`+
+  [...sessions].reverse().slice(0,10).map(s=>`<div class="mono" style="display:flex;justify-content:space-between;font-size:12px;color:var(--dim);border-bottom:1px solid #ffffff11;padding:5px 2px">
+   <span>${new Date(s.ts).toLocaleDateString()} ${new Date(s.ts).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</span>
+   <span class="ar" style="font-size:14px;direction:rtl">${s.label.split("·")[0]}</span>
+   <span style="color:${s.count>=s.target?"var(--green)":"var(--sage)"}">${s.count}/${s.target}</span></div>`).join(""):"";}
+ function draw(){$("#dial-count").textContent=count;
+  $("#dial-count").style.color=count>=target.n?"var(--green)":"var(--bright)";
+  $("#dial-of").textContent="/ "+target.n;
+  $("#dial-lbl").textContent=target.label.split("·")[0].trim();
+  const pct=Math.min(count/target.n,1);
+  const arc=$("#dial-arc");arc.setAttribute("stroke-dashoffset",C*(1-pct));
+  arc.setAttribute("stroke",count>=target.n?"#8fce7f":"#5fc9a8");}
+ function msg(html){$("#wird-msg").innerHTML=html;}
+ const defaultMsg=$("#wird-msg").innerHTML;
+ function tap(){count++;
+  if(count<target.n&&count%100===0&&target.milestone)
+   msg(`<div class="flashbox">${target.milestone}</div>`),setTimeout(()=>{if(count<target.n)msg(defaultMsg)},5200);
+  if(count===target.n)
+   msg(`<div class="sealbox"><div class="artext">﴿فَانْقَلَبُوا بِنِعْمَةٍ مِنَ اللهِ وَفَضْلٍ لَمْ يَمْسَسْهُمْ سُوءٌ﴾ ×٦<br>﴿وَاتَّبَعُوا رِضْوَانَ اللهِ وَاللهُ ذُو فَضْلٍ عَظِيمٍ﴾ ×١</div>
+    <div class="mono" style="font-size:12.5px;color:var(--green);margin-top:8px">the seal of imperishable protection — then name your need</div></div>`);
+  draw();}
+ $("#dial").addEventListener("click",tap);
+ window.addEventListener("keydown",e=>{if(e.code==="Space"&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();tap();}});
+ $("#wird-reset").addEventListener("click",()=>{count=0;msg(defaultMsg);draw();});$("#wird-export").addEventListener("click",()=>{if(!sessions.length){toast("No kept sessions yet to export.");return;}const lines=["date,time,label,count,target"].concat(sessions.map(function(s){const d=new Date(s.ts);return d.toLocaleDateString()+","+d.toLocaleTimeString()+',"'+s.label.replace(/"/g,'""')+'",'+s.count+","+s.target;}));const blob=new Blob([lines.join("\n")],{type:"text/csv"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sirr-al-jalil-wird-sessions.csv";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);toast("Sessions exported — check your downloads.");});
+ $("#wird-keep").addEventListener("click",()=>{sessions.push({ts:Date.now(),label:target.label,count,target:target.n});
+  store.set("sirr-wird",sessions)?toast("Session kept — it stays on your device."):toast("Storage unavailable here.");
+  count=0;msg(defaultMsg);draw();renderLog();});
+ document.addEventListener("click",e=>{const b=e.target.closest("[data-wt]");if(!b)return;
+  target=WIRD_TARGETS[+b.dataset.wt];count=0;msg(defaultMsg);renderTargets();draw();});
+ renderTargets();renderLog();draw();
+})();
+ 
+/* ═══════════ THE GREAT PLATE ═══════════ */
+(function(){
+ const INK="#2a1f14",MADDER="#8c2f1b",GOLD="#8a6a24",PARCH="#f2e7cd";
+ const W=1560,H=2480;
+function sq(grid,x,y,cell,opts={}){
+  const{text=false,hollow=false,fs=0}=opts;const n=grid.length,ctr=Math.floor(n/2);let s="";
+  s+=`<rect x="${x-3}" y="${y-3}" width="${n*cell+6}" height="${n*cell+6}" fill="none" stroke="${INK}" stroke-width="2.2"></rect>`;
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+   const cx=x+(n-1-c)*cell,cy=y+r*cell;
+   s+=`<rect x="${cx}" y="${cy}" width="${cell}" height="${cell}" fill="none" stroke="${INK}" stroke-width="0.7" opacity="0.75"></n>`;
+   const isH=hollow&&r===ctr&&c===ctr;const v=grid[r][c];
+   s+=`<text x="${cx+cell/2}" y="${cy+cell/2}" text-anchor="middle" dominant-baseline="central" font-family="${text||isH?"Amiri, serif":"'IBM Plex Mono', monospace"}" font-size="${fs||(text?cell*0.4:cell*0.34)}" fill="${isH?MADDER:INK}">${isH?"الله":esc(String(v))}</text>`;}
+  return s;}
+ function label(x,y,t,size=15){return `<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" fill="${GOLD}" font-family="Amiri, serif">${t}</text>`;}
+ function corner(x,y,t){return `<rect x="${x-52}" y="${y-26}" width="104" height="52" fill="none" stroke="${MADDER}" stroke-width="1.6"></rect>
+  <text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Amiri, serif" font-size="26" fill="${MADDER}">${t}</text>`;}
+ function ring99(){
+  const rx=44+31,top={y:rx,x0:150,x1:W-150},bot={y:H-rx,x0:150,x1:W-150},lft={x:rx,y0:150,y1:H-150},rgt={x:W-rx,y0:150,y1:H-150};
+  const L1=top.x1-top.x0,L2=rgt.y1-rgt.y0,L3=bot.x1-bot.x0,L4=lft.y1-lft.y0;
+  const step=(L1+L2+L3+L4)/99;let s="",d=0;
+  for(let i=0;i<99;i++){let t=d,x,y,rot;
+   if(t<L1){x=top.x1-t;y=top.y;rot=0;}
+   else if((t-=L1)<L2){x=rgt.x;y=rgt.y0+t;rot=90;}
+   else if((t-=L2)<L3){x=bot.x0+t;y=bot.y;rot=180;}
+   else{t-=L3;x=lft.x;y=lft.y1-t;rot=270;}
+   s+=`<text x="${x}" y="${y+6}" text-anchor="middle" font-size="17" fill="${INK}" font-family="Amiri, serif" transform="rotate(${rot},${x},${y})">${NINETY_NINE[i]}</text>`;
+   d+=step;}
+  return s;}
+ function buildPlate(){
+  const ded=($("#plate-dedication").value||"").trim();
+  const g19=cyc(VERSE_LETTERS),ikhlas=cyc(IKHLAS_SEGS.map(s=>s.v)),h5=siamese(5);
+  let s=`<svg id="lawh" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" font-family="Amiri, serif">
+  <defs><style>@import url('https://fonts.googleapis.com/css2?family=Amiri:ital@0;1&family=IBM+Plex+Mono:wght@400;500&display=swap');</style></defs>
+  <rect width="${W}" height="${H}" fill="${PARCH}"></rect>
+  <rect x="28" y="28" width="${W-56}" height="${H-56}" fill="none" stroke="${INK}" stroke-width="3.5"></rect>
+  <rect x="106" y="106" width="${W-212}" height="${H-212}" fill="none" stroke="${INK}" stroke-width="1.6"></rect>
+  <rect x="112" y="112" width="${W-224}" height="${H-224}" fill="none" stroke="${GOLD}" stroke-width="0.9"></rect>
+  ${corner(90,90,"كهيعص")}${corner(W-90,90,"حم عسق")}${corner(90,H-90,"كهيعص")}${corner(W-90,H-90,"حم عسق")}
+  ${ring99()}
+  <text x="${W/2}" y="172" text-anchor="middle" font-size="30" fill="${MADDER}">بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ · ٧٨٦</text>
+  <text x="${W/2}" y="228" text-anchor="middle" font-size="46" fill="${INK}">﴿حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ﴾</text>
+  <text x="${W/2}" y="272" text-anchor="middle" font-size="20" fill="${GOLD}">١٩ حرفًا · ٤٥٠ = عليم ١٥٠ + سلطان ١٥٠ + سيف ١٥٠</text>`;
+  s+=sq(KHATAM_450,168,320,62)+label(261,528,"خاتم الآية · ٤٥٠");
+  s+=sq(cyc(W4),420,314,50,{text:true,fs:17})+label(520,540,"وفق الكلمات · ٤٥٠");
+  s+=sq(ikhlas,700,306,37)+label(811,556,"وفق الإخلاص · ١٠٠٢");
+  s+=sq(cyc(W3D),990,320,62,{text:true,fs:15})+label(1083,528,"ذو الجلال والإكرام · ١١٠٠");
+  s+=sq(h5,1240,306,37,{hollow:true})+label(1332,556,"الخمس خالي الوسط · ٦٥");
+  SIX_SEALS.forEach((x,i)=>{const y=640+i*136;s+=sq(cyc([...x.ar]),150,y,30,{text:true,fs:14})+label(210,y+138,`${x.ar} · ${x.v}`,13);});
+  NAME_SQUARES.forEach((x,i)=>{const n=x.ar.length,y=640+i*136;s+=sq(cyc([...x.ar]),1290,y,n===3?40:30,{text:true,fs:14})+label(1350,y+138,`${x.ar} · ${x.v}`,13);});
+  s+=sq(g19,402,660,38,{text:true,fs:16})+label(763,1418,"الوفق الأعظم ١٩×١٩ — كل صف وعمود ٤٥٠",17);
+  s+=sq(cyc(W7Y),160,1500,58,{text:true,fs:14})+label(363,1936,"﴿وإن يريدوا أن يخدعوك﴾ · ١٣٣٦");
+  s+=sq(cyc(W7R),600,1500,58,{text:true,fs:14})+label(803,1936,"﴿واتبعوا رضوان الله﴾ · ٤٣١٧");
+  s+=sq(cyc(W6P),1044,1514,62,{text:true,fs:13})+label(1230,1936,"وفق الجاه · ٢٤٢٣");
+  s+=`<rect x="190" y="1990" width="${W-380}" height="210" fill="none" stroke="${INK}" stroke-width="1.8"></rect>
+  <rect x="196" y="1996" width="${W-392}" height="198" fill="none" stroke="${GOLD}" stroke-width="0.8"></rect>
+  <text x="${W/2}" y="2044" text-anchor="middle" font-size="24" fill="${INK}">﴿فَانْقَلَبُوا بِنِعْمَةٍ مِنَ اللهِ وَفَضْلٍ لَمْ يَمْسَسْهُمْ سُوءٌ وَاتَّبَعُوا رِضْوَانَ اللهِ وَاللهُ ذُو فَضْلٍ عَظِيمٍ﴾</text>
+  <text x="${W/2}" y="2092" text-anchor="middle" font-size="19" fill="${MADDER}">السرّ الجليل في خواص حسبنا الله ونعم الوكيل · المسمى بالجواهر المصونة واللآلئ المكنونة</text>
+  <text x="${W/2}" y="2132" text-anchor="middle" font-size="17" fill="${INK}">للقطب الغوث سيدي أبي الحسن الشاذلي رضي الله عنه</text>
+  ${ded?`<text x="${W/2}" y="2172" text-anchor="middle" font-size="18" fill="${GOLD}">${esc(ded)}</text>`:""}
+  <text x="${W/2}" y="2260" text-anchor="middle" font-size="15" fill="${GOLD}">سلام قولا من رب رحيم · قل هو الرحمن آمنا به وعليه توكلنا</text>
+  <text x="${W/2}" y="2310" text-anchor="middle" font-size="14" fill="${INK}" opacity="0.7">مجموع الأسماء الحسنى التسعة والتسعين بالجُمَّل ٣٦٨٠٨ · كل وفق متحقق الميزان</text>
+</svg>`;
+  $("#plate-mount").innerHTML=s;}
+ $("#plate-dedication").addEventListener("input",buildPlate);
+ $("#plate-dl").addEventListener("click",()=>{
+  buildPlate();
+  const src='<?xml version="1.0" encoding="UTF-8"?>\n'+$("#plate-mount").innerHTML;
+  const blob=new Blob([src],{type:"image/svg+xml"});
+  const a=document.createElement("a");a.href=URL.createObjectURL(blob);
+  a.download="al-lawh-al-jalil.svg";a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+  toast("Plate downloaded — print at A2 or larger.");});
+ function namesWafqHTML(){
+ const names=["الله"].concat(NINETY_NINE);
+ const n=10,cell=88;
+ let h='<div class="namewafq" style="grid-template-columns:repeat('+n+','+cell+'px);grid-template-rows:repeat('+n+','+cell+'px)">';
+ for(let i=0;i<n*n;i++){
+  const nm=names[i]||"";
+  h+='<div class="nc" style="width:'+cell+'px;height:'+cell+'px;font-size:14px" title="'+esc(nm)+'">'+esc(nm)+'</div>';
+ }
+ h+="</div>";
+ return h;
+}
+function renderNamesWafq(){
+ const host=$("#names-wafq-mount"); if(!host) return;
+ host.innerHTML=namesWafqHTML();
+}
+buildPlate();renderNamesWafq();
+})();
+ 
+/* ═══════════ PLANETARY HOURS ═══════════ */
+(function(){
+ const saved=store.get("sirr-horizon")||{};
+ if(saved.sunrise)$("#hr-sunrise").value=saved.sunrise;
+ if(saved.sunset)$("#hr-sunset").value=saved.sunset;
+ function render(){
+  const now=new Date();
+  const{hours,ruler}=planetaryHours(now,$("#hr-sunrise").value||"05:35",$("#hr-sunset").value||"21:00");
+  const cur=hours.find(h=>now>=h.start&&now<h.end);
+  const cp=cur?PLANETS[cur.planet]:PLANETS[ruler];
+  $("#hr-banner").innerHTML=cur?`Day of <b style="color:${PLANETS[ruler].hue}">${PLANETS[ruler].name}</b> ·
+   this is the hour of <b style="color:${cp.hue}">${cp.glyph} ${cp.name}</b> until ${fmtT(cur.end)} — ${cp.theme}`:"";
+  $("#hr-grid").innerHTML=hours.map(h=>{const p=PLANETS[h.planet];const on=cur&&h.i===cur.i;
+   return `<div class="hourcell${h.night?" night":""}" style="border-color:${on?p.hue:p.hue+"33"};${on?`background:${p.hue}26`:""}">
+    <div class="hh" style="color:${p.hue}cc">${h.night?"☽":"☀"} ${h.i} · ${fmtT(h.start)}</div>
+    <div class="pp" style="${on?`color:${p.hue}`:""}">${p.glyph} ${h.planet}</div></div>`;}).join("");
+  $("#hr-planets").innerHTML=Object.entries(PLANETS).map(([k,p])=>{
+   const nx=hours.find(h=>h.planet===k&&h.end>now);
+   return `<div class="planetcard" style="border-color:${p.hue}44;background:linear-gradient(160deg,${p.hue}14,transparent)">
+    <div class="pn" style="color:${p.hue}">${p.glyph} ${p.name}</div>
+    <div class="pm">${p.order}×${p.order} · ${p.day} · ${p.angel} · ${p.metal}</div>
+    <div class="pt">${p.theme} — incense: ${p.incense}</div>
+    ${nx?`<div class="px" style="color:${p.hue}">next hour: ${fmtT(nx.start)}–${fmtT(nx.end)}</div>`:""}</div>`;}).join("");
+  const chip=$("#nav-hour");
+  if(chip&&cur){chip.textContent=`${cp.glyph} hour of ${cur.planet} · to ${fmtT(cur.end)}`;
+   chip.style.color=cp.hue;chip.style.borderColor=cp.hue+"66";}
+ }
+ function save(){store.set("sirr-horizon",{sunrise:$("#hr-sunrise").value,sunset:$("#hr-sunset").value});render();renderForecast();}
+ $("#hr-sunrise").addEventListener("input",save);
+ $("#hr-sunset").addEventListener("input",save);
+ render();setInterval(render,30000);
+
+/* ---- geolocation-based horizon (all computed on-device, nothing ever transmitted) ---- */
+function pad2(n){return String(n).padStart(2,"0");}
+function fmtHM(d){return pad2(d.getHours())+":"+pad2(d.getMinutes());}
+function julianDay(d){return d.getTime()/86400000+2440587.5;}
+function sunTimes(lat,lon,date){
+ const rad=Math.PI/180;
+ const jd=Math.floor(julianDay(date));
+ const Jstar=jd-2451545.0+0.0009-(lon/360);
+ const M=(357.5291+0.98560028*Jstar)%360;
+ const Mrad=M*rad;
+ const C=1.9148*Math.sin(Mrad)+0.0200*Math.sin(2*Mrad)+0.0003*Math.sin(3*Mrad);
+ const lambda=(M+C+180+102.9372)%360;
+ const lambdaRad=lambda*rad;
+ const Jtransit=2451545.0+Jstar+0.0053*Math.sin(Mrad)-0.0069*Math.sin(2*lambdaRad);
+ const sinDelta=Math.sin(lambdaRad)*Math.sin(23.44*rad);
+ const delta=Math.asin(sinDelta);
+ const latRad=lat*rad;
+ const cosOmega=(Math.sin(-0.83*rad)-Math.sin(latRad)*Math.sin(delta))/(Math.cos(latRad)*Math.cos(delta));
+ if(cosOmega>1||cosOmega<-1) return {sunrise:null,sunset:null};
+ const omega=Math.acos(cosOmega)/rad;
+ const Jset=Jtransit+omega/360;
+ const Jrise=Jtransit-omega/360;
+ const toDate=function(jday){return new Date((jday-2440587.5)*86400000);};
+ return {sunrise:toDate(Jrise),sunset:toDate(Jset)};
+}
+function moonInfo(now){
+ const synodic=29.53058867;
+ const ref=new Date(Date.UTC(2000,0,6,18,14,0));
+ const days=(now-ref)/86400000;
+ const phase=days/synodic-Math.floor(days/synodic);
+ const illum=Math.round((1-Math.cos(phase*2*Math.PI))/2*100);
+ const names=["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"];
+ const glyphs=["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"];
+ const idx2=Math.floor(phase*8)%8;
+ const manzil=Math.floor(phase*28)%28+1;
+ return {phaseName:names[idx2],glyph:glyphs[idx2],illum:illum,manzil:manzil,phase:phase,waxing:phase<0.5};
+}
+function moonSVG(phase,size){const r=size/2-1;const theta=phase*2*Math.PI;const waxing=phase<0.5;const t=waxing?theta:(2*Math.PI-theta);const rx=Math.abs(r*Math.cos(t));const sweep=t<Math.PI/2?1:0;let d;if(waxing){d="M0,"+(-r)+" A"+r+","+r+" 0 0 1 0,"+r+" A"+rx+","+r+" 0 0 "+sweep+" 0,"+(-r);}else{d="M0,"+(-r)+" A"+r+","+r+" 0 0 0 0,"+r+" A"+rx+","+r+" 0 0 "+(1-sweep)+" 0,"+(-r);}return "<svg width='"+size+"' height='"+size+"' viewBox='"+(-r-1)+" "+(-r-1)+" "+size+" "+size+"' style='vertical-align:middle;filter:drop-shadow(0 0 3px #e8b84f55)'><circle cx='0' cy='0' r='"+r+"' fill='#141821'></circle><path d='"+d+"' fill='#f4ecd8'></path><circle cx='0' cy='0' r='"+r+"' fill='none' stroke='#e8b84f55' stroke-width='0.7'></circle></svg>";}function updateSkyGradient(now){const sr=$("#hr-sunrise"),ss=$("#hr-sunset");if(!sr||!ss||!sr.value||!ss.value)return;const p1=sr.value.split(":").map(Number),p2=ss.value.split(":").map(Number);const mins=now.getHours()*60+now.getMinutes();const sunrise=p1[0]*60+p1[1],sunset=p2[0]*60+p2[1];let t;if(mins<sunrise-60||mins>sunset+60){t=0;}else if(mins<sunrise+30){t=(mins-(sunrise-60))/90;}else if(mins<sunset-30){t=1;}else{t=1-(mins-(sunset-30))/90;}t=Math.max(0,Math.min(1,t));const sc=document.getElementById("sky-canvas");if(sc)sc.style.opacity=(1-t*0.85).toFixed(2);}function applyGeoTimes(lat,lon,silent){
+ const t=sunTimes(lat,lon,new Date());
+ if(t.sunrise&&t.sunset){
+  $("#hr-sunrise").value=fmtHM(t.sunrise);
+  $("#hr-sunset").value=fmtHM(t.sunset);
+  store.set("sirr-horizon",{sunrise:$("#hr-sunrise").value,sunset:$("#hr-sunset").value});
+  store.set("sirr-geo",{lat:lat,lon:lon,day:new Date().toDateString()});
+  if($("#hr-geo-status"))$("#hr-geo-status").textContent="Location set · today’s horizon computed automatically ("+lat.toFixed(2)+"°, "+lon.toFixed(2)+"°) — never sent anywhere.";
+  render();renderForecast();
+ }else if(!silent){
+  toast("Could not compute sun times for this location on this date — enter sunrise/sunset manually.");
+ }
+}
+const savedGeo=store.get("sirr-geo");
+if(savedGeo&&savedGeo.lat!=null){
+ if(savedGeo.day!==new Date().toDateString()) applyGeoTimes(savedGeo.lat,savedGeo.lon,true);
+ else if($("#hr-geo-status")) $("#hr-geo-status").textContent="Location set · today’s horizon computed automatically — never sent anywhere.";
+}
+if($("#hr-geo-btn")) $("#hr-geo-btn").addEventListener("click",function(){
+ if(!navigator.geolocation){toast("Geolocation is not supported by this browser.");return;}
+ $("#hr-geo-status").textContent="Detecting your location…";
+ navigator.geolocation.getCurrentPosition(
+  function(pos){applyGeoTimes(pos.coords.latitude,pos.coords.longitude,false);},
+  function(err){$("#hr-geo-status").textContent="Location unavailable — enter sunrise/sunset manually.";},
+  {timeout:10000,maximumAge:3600000}
+ );
+});
+/* ---- live countdown + moon banner ---- */
+function tick(){
+ const now=new Date();
+ const hp=planetaryHours(now,$("#hr-sunrise").value||"05:35",$("#hr-sunset").value||"21:00");
+ const cur=hp.hours.find(function(h){return now>=h.start&&now<h.end;});
+ if(cur&&$("#hr-countdown")){
+  const ms=cur.end-now;
+  const m=Math.floor(ms/60000),s=Math.floor((ms%60000)/1000);
+  $("#hr-countdown").innerHTML="⏳ "+m+"m "+pad2(s)+"s remaining in this planetary hour";
+  if($("#ribbon-hour"))$("#ribbon-hour").innerHTML="✳ "+m+"m "+pad2(s)+"s left in this hour";
+ }
+ const moon=moonInfo(now);
+ if($("#hr-moon")) $("#hr-moon").innerHTML=moonSVG(moon.phase,20)+" "+moon.phaseName+" · lunar mansion "+moon.manzil+" of 28 · "+moon.illum+"% illuminated";updateSkyGradient(now);
+  if($("#ribbon-moon"))$("#ribbon-moon").innerHTML=moonSVG(moon.phase,15)+" "+moon.phaseName;
+}
+/* ---- seven-day forecast ---- */
+function renderForecast(){
+ if(!$("#hr-forecast"))return;
+ let out="";
+ for(let d=0;d<7;d++){
+  const day=new Date();day.setDate(day.getDate()+d);day.setHours(12,0,0,0);
+  const hp=planetaryHours(day,$("#hr-sunrise").value||"05:35",$("#hr-sunset").value||"21:00");
+  const p=PLANETS[hp.ruler];
+  out+='<div class="hourcell" style="border-color:'+p.hue+'55">'
+   +'<div style="font-size:11px;color:var(--dim)">'+day.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})+'</div>'
+   +'<div style="color:'+p.hue+';font-weight:600">'+p.glyph+' '+p.name.split(" · ")[0]+'</div>'
+   +'</div>';
+ }
+ $("#hr-forecast").innerHTML=out;
+}
+tick();setInterval(tick,1000);
+renderForecast();
+
+})();
+ 
+/* ═══════════ SUPPORT ═══════════ */
+(function(){
+ const box=$("#support-buttons");let h="";
+ const placeholder=!CONFIG.paypal||/YOURNAME/.test(CONFIG.paypal);
+ if(!placeholder)h+=`<a class="cta sage" href="${esc(CONFIG.paypal)}" target="_blank" rel="noopener">Give via PayPal</a>`;
+ if(CONFIG.otherSupport)h+=`<a class="cta sage" href="${esc(CONFIG.otherSupport)}" target="_blank" rel="noopener">Other ways to give</a>`;
+ if(CONFIG.contact)h+=`<div class="mono" style="font-size:11.5px;color:var(--dim);margin-top:12px">contact: ${esc(CONFIG.contact)}</div>`;
+ if(placeholder&&!CONFIG.otherSupport)h+=`<div class="mono" style="font-size:12px;color:var(--faint);border:1px dashed #5fc9a855;padding:12px;border-radius:2px;max-width:520px;margin:0 auto">
+  Site owner: open this file and set <b style="color:var(--sage)">CONFIG.paypal</b> at the top of the script to your PayPal.me link — the button appears here automatically.</div>`;
+ box.innerHTML=h;
+})();
+
+/* ═══════════ COUNT-UP ═══════════ */
+(function(){
+ document.querySelectorAll(".cnt").forEach(function(el){
+  const target=parseInt(el.getAttribute("data-target"),10)||0;
+  const dur=1100,start=performance.now();
+  function step(now){
+   const p=Math.min(1,(now-start)/dur);
+   el.textContent=Math.round(target*(1-Math.pow(1-p,3)));
+   if(p<1)requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+ });
+})();
+/* ═══════════ PRINT ANY TALISMAN ═══════════ */
+(function(){
+ function printCard(el){
+  const styleTag=document.querySelector("head style");
+  const css=styleTag?styleTag.textContent:"";
+  const w=window.open("","_blank");
+  if(!w){return;}
+  w.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Talisman — al-Sirr al-Jalīl</title><style>'+css+'body{background:#f2e7cd;padding:40px;display:flex;flex-direction:column;align-items:center;gap:14px}.printhead{font-family:var(--ar,serif);font-size:14px;color:#2a1f14;text-align:center;direction:rtl}</style></head><body><div class="printhead">al-Sirr al-Jalīl · sirraljlil.com</div>'+el.outerHTML+'</body></html>');
+  w.document.close();
+  setTimeout(function(){w.focus();w.print();},350);
+ }
+ function attachPrintButtons(){
+  document.querySelectorAll(".namewafq").forEach(function(sq){
+   if(sq.getAttribute("data-printable"))return;
+   sq.setAttribute("data-printable","1");
+   const btn=document.createElement("button");
+   btn.type="button";btn.className="btn sm printbtn";btn.textContent="🖨 Print this talisman";
+   btn.addEventListener("click",function(e){e.preventDefault();printCard(sq);});
+   sq.appendChild(btn);
+  });
+ }
+ let scheduled=false;
+ function scheduleAttach(){if(scheduled)return;scheduled=true;setTimeout(function(){scheduled=false;attachPrintButtons();},500);}
+ const mo=new MutationObserver(scheduleAttach);
+ mo.observe(document.body,{childList:true,subtree:true});
+ scheduleAttach();
+})();
+</script>
+<script>
+/* ═══════════ ELEVATION · anatomy scrollytelling ═══════════ */
+(function(){
+ var wrap=document.getElementById("anatomy");if(!wrap)return;
+ var steps=[].slice.call(wrap.querySelectorAll(".step"));
+ var stgs=[].slice.call(wrap.querySelectorAll(".stg"));
+ var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ if(!("IntersectionObserver" in window)||reduce){wrap.classList.add("flat");
+  steps.forEach(function(s){s.classList.add("on")});stgs.forEach(function(s){s.classList.add("live")});return;}
+ var current=1,el450=document.getElementById("anat-450");
+ function count450(){if(!el450)return;var start=performance.now(),dur=900;
+  function st(now){var p=Math.min(1,(now-start)/dur);
+   el450.textContent=Math.round(450*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(st);}
+  requestAnimationFrame(st);}
+ function setStage(k){if(k===current)return;current=k;
+  steps.forEach(function(s){s.classList.toggle("on",+s.getAttribute("data-step")===k);});
+  stgs.forEach(function(s){s.classList.toggle("live",+s.getAttribute("data-stg")===k);});
+  if(k===3)count450();}
+ var io=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){if(e.isIntersecting)setStage(+e.target.getAttribute("data-step"));});
+ },{rootMargin:"-42% 0px -42% 0px",threshold:0});
+ steps.forEach(function(s){io.observe(s);});
+})();
+/* ═══════════ ELEVATION · the path of forty ═══════════ */
+(function(){
+ var mount=document.getElementById("path-mount");if(!mount)return;
+ var KEY="sirr-path-v1";
+ var PHASES=[
+  {from:1,to:10,ar:"التأسيس",en:"Groundwork",vcount:100,vlabel:"حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ ×١٠٠",vnote:"one hundred — building constancy toward the book's 450"},
+  {from:11,to:20,ar:"الرسوخ",en:"Rooting",vcount:313,vlabel:"حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ ×٣١٣",vnote:"three hundred and thirteen — the book's recurring count"},
+  {from:21,to:30,ar:"التمام",en:"Fullness",vcount:450,vlabel:"حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ ×٤٥٠",vnote:"four hundred and fifty — the full prescription of Bāb 1"},
+  {from:31,to:40,ar:"الختم",en:"Sealing",vcount:450,seal:true,vlabel:"حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ ×٤٥٠",vnote:"the full count, now sealed as the book seals it"}];
+ var MILE={
+  10:{ar:"«إِذَا قَالَ الْعَبْدُ حَسْبِيَ اللهُ قَالَ اللهُ تَعَالَى لَأَكْفِيَنَّهُ»",en:"Ten days kept. This is the promise attached to the words you have been saying: Allah Himself answers — I will surely suffice him."},
+  20:{ar:"تُورِثُ الْمُكَاشَفَاتِ",en:"Twenty days. Bāb 3's word for what constancy produces: unveilings. Not visions — clarity about what was always true."},
+  30:{ar:"أَعْظَمُ الْكَرَامَاتِ الِاسْتِقَامَةُ",en:"Thirty days. The Shādhilī measure of a miracle: that you are still here, still counting."},
+  40:{ar:"﴿فَانْقَلَبُوا بِنِعْمَةٍ مِنَ اللهِ وَفَضْلٍ لَمْ يَمْسَسْهُمْ سُوءٌ﴾",en:"Forty days, sealed. They returned with favor from Allah and bounty, untouched by harm. Begin the forty again — or simply keep the 3+3. The path was never forty days long; it is the rest of a life."}};
+ function esc(s){return String(s==null?"":s).replace(/&/g,"&").replace(/</g,"<").replace(></1>/g,">").replace(/"/g,""");}
+ function load(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}}
+ function save(st){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+ function toastMsg(m){var t=document.getElementById("toast");if(!t)return;t.textContent=m;t.style.display="block";
+  clearTimeout(toastMsg._t);toastMsg._t=setTimeout(function(){t.style.display="none"},2800);}
+ function todayIdx(st){var s=new Date(st.start+"T00:00:00");var n=new Date();n.setHours(0,0,0,0);
+  return Math.floor((n-s)/86400000)+1;}
+ function phaseOf(d){for(var i=0;i<PHASES.length;i++)if(d>=PHASES[i].from&&d<=PHASES[i].to)return PHASES[i];return PHASES[3];}
+ function tasksOf(d){var ph=phaseOf(d);var t=[
+  {k:"m",ar:"حَسْبِيَ اللهُ وَنِعْمَ الْوَكِيلُ ×٣",en:"Morning — three at dawn",sub:"«three when he rises… he remains in the safety of Allah»"},
+  {k:"t",ar:"الْعَشْرُ الْحَسْبِيَّات",en:"The ten ḥasbiyas after Fajr",sub:"five for this life, five for the next — full text in the Works above"},
+  {k:"v",ar:ph.vlabel,en:"The verse — "+ph.vcount+" today",sub:ph.vnote},
+  {k:"e",ar:"حَسْبِيَ اللهُ وَنِعْمَ الْوَكِيلُ ×٣",en:"Evening — three at dusk",sub:"«and three when night falls»"}];
+  if(ph.seal)t.push({k:"s",ar:"﴿فَانْقَلَبُوا﴾ ×٦ · ﴿وَاتَّبَعُوا رِضْوَانَ اللهِ﴾ ×١",en:"The seal",sub:"the sixfold fanqalabū and the single riḍwān — the seventh completes"});
+  return t;}
+ function isDone(st,d){var rec=st.days[d];if(!rec)return false;
+  var ks=phaseOf(d).seal?["m","t","v","e","s"]:["m","t","v","e"];
+  return ks.every(function(k){return rec[k]});}
+ function isPart(st,d){var rec=st.days[d];if(!rec)return false;
+  return ["m","t","v","e","s"].some(function(k){return rec[k]});}
+ var sel=null,armed=false;
+ function beginHTML(){
+  return '<div class="path-begin">'
+  +'<div class="ba" lang="ar">مَنْ أَخْلَصَ لِلَّهِ أَرْبَعِينَ صَبَاحًا ظَهَرَتْ يَنَابِيعُ الْحِكْمَةِ مِنْ قَلْبِهِ عَلَى لِسَانِهِ</div>'
+  +'<p class="lede" style="margin:0 auto 4px;text-align:center">“Whoever is sincere to Allah for forty mornings, springs of wisdom appear from his heart upon his tongue.” Four phases, one sentence, forty days:</p>'
+  +'<div class="path-phases">'+PHASES.map(function(p){
+    return '<div class="pp"><div class="pa" lang="ar">'+p.ar+'</div><div class="pe">'+p.en+' · days '+p.from+'–'+p.to+'</div><div class="pd2">'+esc(p.vnote)+(p.seal?" + the seal":"")+'</div></div>';}).join("")
+  +'</div>'
+  +'<button class="cta sage" id="path-begin-btn" type="button">Begin — day one is today</button>'
+  +'<p class="mono" style="font-size:10.5px;color:var(--faint);margin-top:14px">your progress and notes never leave this device</p>'
+  +'</div>';}
+ function render(){
+  var st=load();
+  if(!st){mount.innerHTML=beginHTML();return;}
+  var rawToday=todayIdx(st);
+  var today=Math.min(Math.max(rawToday,1),40);
+  if(sel==null||sel>today)sel=today;
+  var doneCount=0;for(var i=1;i<=40;i++)if(isDone(st,i))doneCount++;
+  var streak=0,d=today;if(!isDone(st,d))d--;
+  for(;d>=1;d--){if(isDone(st,d))streak++;else break;}
+  var cells="";
+  for(var n=1;n<=40;n++){
+   var cls="pd";
+   if(isDone(st,n))cls+=" done";else if(isPart(st,n))cls+=" part";
+   if(n===today)cls+=" today";
+   if(n>today)cls+=" future";
+   cells+='<div class="'+cls+'" data-pd="'+n+'" title="Day '+n+'">'+n+'</div>';}
+  var ph=phaseOf(sel),rec=st.days[sel]||{};
+  var rows=tasksOf(sel).map(function(t){
+   var on=!!rec[t.k];
+   return '<label class="chk'+(on?"":" off")+'"><input type="checkbox" data-k="'+t.k+'"'+(on?" checked":"")+'>'
+   +'<span class="cl"><span class="ar" lang="ar">'+t.ar+'</span> — '+esc(t.en)+'<small>'+esc(t.sub)+'</small></span></label>';}).join("");
+  var mileHTML="";
+  var gate=(sel===10||sel===20||sel===30||sel===40);
+  if(gate&&isDone(st,sel))mileHTML='<div class="path-milestone" lang="ar">'+MILE[sel].ar+'<small>'+esc(MILE[sel].en)+'</small></div>';
+  else if(doneCount===40)mileHTML='<div class="path-milestone" lang="ar">'+MILE[40].ar+'<small>'+esc(MILE[40].en)+'</small></div>';
+  mount.innerHTML='<div class="path-wrap">'
+  +'<div><div class="path-grid" id="path-grid">'+cells+'</div>'
+  +'<div class="streakline">'+doneCount+' of 40 complete · streak '+streak+(rawToday>40?" · the forty have passed — finish the open days or begin again":"")+'</div></div>'
+  +'<div class="path-day">'
+  +'<div class="ph-tag">Day '+sel+' of 40 · '+ph.en+'</div>'
+  +'<h3>'+(sel===today?"Today":"Day "+sel)+'</h3>'
+  +'<div class="ph-sub" lang="ar">'+ph.ar+'</div>'
+  +rows
+  +'<textarea class="path-note" id="path-note" placeholder="One line — what did the verse meet today?">'+esc(rec.note)+'</textarea>'
+  +'<div class="path-actions">'
+  +'<button class="btn sage sm" id="path-dial" type="button">Open the dial · العدّ</button>'
+  +'<button class="btn sage sm" id="path-export" type="button">Export notes</button>'
+  +'<button class="btn warn sm" id="path-restart" type="button">Restart the forty</button>'
+  +'</div>'+mileHTML+'</div></div>';}
+ mount.addEventListener("click",function(e){
+  var b=e.target.closest("[data-pd]");
+  if(b){var n=+b.getAttribute("data-pd");var st=load();if(!st)return;
+   if(n<=Math.min(Math.max(todayIdx(st),1),40)){sel=n;render();}return;}
+  if(e.target.id==="path-begin-btn"){
+   var t=new Date();t.setHours(0,0,0,0);
+   var iso=t.getFullYear()+"-"+String(t.getMonth()+1).padStart(2,"0")+"-"+String(t.getDate()).padStart(2,"0");
+   save({start:iso,days:{}});sel=1;render();
+   toastMsg("The forty begin. Day one is today — بسم الله.");return;}
+  if(e.target.id==="path-dial"){
+   var w=document.getElementById("wird");if(w)w.scrollIntoView({behavior:"smooth"});
+   var tb=document.querySelector('[data-wt="0"]');if(tb)tb.click();return;}
+  if(e.target.id==="path-export"){
+   var st=load();if(!st)return;var lines=["The Path of Forty — al-Sirr al-Jalil · started "+st.start,""];
+   for(var n2=1;n2<=40;n2++){var r=st.days[n2];if(!r)continue;
+    lines.push("Day "+n2+(isDone(st,n2)?" ✓":"")+(r.note?" — "+r.note:""));}
+   var blob=new Blob([lines.join("\n")],{type:"text/plain"});
+   var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="sirr-al-jalil-path-of-forty.txt";a.click();
+   setTimeout(function(){URL.revokeObjectURL(a.href)},4000);toastMsg("Notes exported — check your downloads.");return;}
+  if(e.target.id==="path-restart"){
+   if(!armed){armed=true;toastMsg("Tap Restart once more to erase the forty and begin again.");
+    setTimeout(function(){armed=false},5000);return;}
+   try{localStorage.removeItem(KEY)}catch(err){}
+   sel=null;armed=false;render();toastMsg("The forty are cleared. Begin when you are ready.");return;}
+ });
+ mount.addEventListener("change",function(e){
+  var k=e.target.getAttribute&&e.target.getAttribute("data-k");if(!k)return;
+  var st=load();if(!st)return;
+  if(!st.days[sel])st.days[sel]={};
+  var ta=document.getElementById("path-note");if(ta)st.days[sel].note=ta.value;
+  st.days[sel][k]=e.target.checked?1:0;save(st);
+  var wasDone=isDone(st,sel);render();
+  if(wasDone){var gates={10:1,20:1,30:1,40:1};
+   toastMsg(gates[sel]?"Day "+sel+" sealed — a milestone. Read it below the checklist.":"Day "+sel+" complete — تقبل الله.");}
+ });
+ var noteTimer=null;
+ mount.addEventListener("input",function(e){
+  if(e.target.id!=="path-note")return;
+  clearTimeout(noteTimer);var v=e.target.value;
+  noteTimer=setTimeout(function(){var st=load();if(!st)return;
+   if(!st.days[sel])st.days[sel]={};st.days[sel].note=v;save(st);},400);
+ });
+ render();
+})();
+
+</script>
+<style id="asst-style">
+#asst-fab{position:fixed;right:22px;bottom:22px;z-index:9999;width:54px;height:54px;border-radius:50%;background:var(--bg2);border:1px solid var(--gold);color:var(--gold);font-size:22px;cursor:pointer;box-shadow:0 6px 20px #00000066;transition:.25s}
+#asst-fab:hover{background:var(--gold);color:var(--ink)}
+#asst-panel{position:fixed;right:22px;bottom:86px;z-index:9999;width:min(360px,86vw);max-height:70vh;background:var(--bg2);border:1px solid #e8b84f55;border-radius:6px;box-shadow:0 12px 40px #000000aa;display:flex;flex-direction:column;transform:translateY(12px) scale(.97);opacity:0;pointer-events:none;transition:.22s}
+#asst-panel.open{transform:none;opacity:1;pointer-events:auto}
+.asst-head{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid #ffffff14;font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--gold)}
+#asst-close{background:none;border:none;color:var(--dim);font-size:18px;cursor:pointer}
+#asst-input{margin:12px 14px;padding:9px 11px;background:#00000055;border:1px solid #ffffff22;border-radius:4px;color:var(--cream);font-family:var(--body);font-size:14px}
+#asst-input:focus{outline:none;border-color:var(--gold)}
+#asst-chips{display:flex;flex-wrap:wrap;gap:6px;padding:0 14px 10px}
+.asst-chip{background:transparent;border:1px solid #ffffff22;color:var(--dim);font-family:var(--mono);font-size:10px;padding:4px 8px;border-radius:20px;cursor:pointer;transition:.2s}
+.asst-chip:hover{border-color:var(--gold);color:var(--gold)}
+#asst-results{overflow-y:auto;padding:0 10px 12px;display:flex;flex-direction:column;gap:6px}
+.asst-result{text-align:left;background:#00000033;border:1px solid #ffffff14;border-radius:4px;padding:9px 11px;cursor:pointer;transition:.2s;color:var(--cream);width:100%}
+.asst-result:hover{border-color:var(--gold);background:#00000055}
+.asst-result b{display:block;font-family:var(--disp);font-size:14.5px;color:var(--gold);margin-bottom:3px;font-weight:600}
+.asst-result span{display:block;font-size:12px;line-height:1.4;color:var(--dim)}
+.asst-empty{padding:10px 4px;font-size:12.5px;color:var(--dim)}
+.asst-glow{animation:asstGlow 1.8s ease}
+@keyframes asstGlow{0%{box-shadow:0 0 0 0 #e8b84f00}15%{box-shadow:0 0 0 6px #e8b84f55}100%{box-shadow:0 0 0 0 #e8b84f00}}
+@media (max-width:520px){#asst-panel{right:10px;left:10px;width:auto;bottom:80px}#asst-fab{right:16px;bottom:16px}}
+</style>
+<script>
+(function(){
+  var KB = [{"t":"Seal of the Verse — 3×3","a":"#atlas","g":["seal","verse","three","3x3","saturn","khatam"],"b":"The treatise's smallest square, built on 146–154 around a center of 150 — rows, columns, and both diagonals meet at 450."},{"t":"Word Square of the Verse — 4×4","a":"#atlas","g":["word","square","four","4x4","verse","cycle"],"b":"The four words of the verse cycled so every row and column carries the whole sentence — the square the treatise returns to most."},{"t":"Square Against Deception — 7×7","a":"#atlas","g":["deception","khadaa","anfal","seven","7x7","protection","trick"],"b":"Built on Sūrat al-Anfāl 62 — carried on paper, the book says, against being deceived by another."},{"t":"Square of Reconciliation — 7×7","a":"#atlas","g":["reconciliation","sulh","rivals","seven","7x7","peace","dispute"],"b":"Written for two in conflict and drunk from deer skin washed in musk and saffron — meant to mend a rift."},{"t":"Ikhlāṣ Shared Wafq — 6×6","a":"#atlas","g":["ikhlas","six","6x6","cotton","bag","fourteen","nights"],"b":"Sūrat al-Ikhlāṣ circulated by value through six rows — the engine behind the treatise's fourteen-night practice."},{"t":"The Great Square — 19×19","a":"#atlas","g":["great","nineteen","19x19","largest","big"],"b":"The treatise's largest construction — nineteen letters cycling through 361 cells, every row and column closing on 450."},{"t":"The Hollow Five — 5×5","a":"#atlas","g":["hollow","five","5x5","center","name","mars"],"b":"A 5×5 of side 65 with the center left open for any divine name — the Forge below fills it live for a value you choose."},{"t":"The Six Small Seals","a":"#atlas","g":["six","seals","leadership","names"],"b":"Six 4×4 squares, one per name — Allāh, Raḥmān, Raḥīm, Qahhār, Jabbār, ʿAzīz — each row equal to the name's own value."},{"t":"The Working Names — Fattāḥ, Kāfī, Ghanī…","a":"#atlas","g":["fattah","kafi","ghani","hadi","khabir","matin","working","names"],"b":"Six more seals, each carrying one name by its abjad value — opening, sufficiency, independence, guidance, awareness, firmness."},{"t":"Dhū'l-Jalāl wa'l-Ikrām — 3×3","a":"#atlas","g":["jalal","ikram","three","3x3","majesty"],"b":"A compact 3×3 said to gather every attribute of praise — used in the treatise for land, catch, and waking for the vigil."},{"t":"The Vocatives of Height — 6×6","a":"#atlas","g":["jah","height","six","6x6","monday","dignity"],"b":"Six exalted vocatives woven through a 6×6 — recited Monday after Fajr for dignity granted through Allah, not over anyone."},{"t":"The Five Names of Provision","a":"#atlas","g":["rizq","sustenance","provision","razzaq","wahhab","fattah","ghani","money"],"b":"Al-Razzāq, al-Wahhāb, al-Fattāḥ, al-Ghanī, al-Muʿṭī — each sent to the Hollow Five by its own value."},{"t":"The Forge — build any square","a":"#forge","g":["forge","build","custom","any","name","number","order","3","20"],"b":"Turn any name, verse, or number into a balanced square from 3×3 up to 20×20, fire orientation first, verified as it fills."},{"t":"Planetary Hours & your horizon","a":"#hours","g":["planetary","hour","sunrise","sunset","location","horizon","clock"],"b":"Twelve unequal hours of day and twelve of night, computed from your own sunrise and sunset — entered once, kept on your device."},{"t":"Moon phase & lunar mansion","a":"#hr-moon","g":["moon","phase","lunar","mansion","illumination"],"b":"The current phase and mansion of the moon, computed live from your device's clock and location."},{"t":"The Seven-Day Forecast","a":"#hr-forecast","g":["forecast","week","days","planet","upcoming"],"b":"The ruling planet for each of the next seven days, drawn from the same horizon as the hour clock."},{"t":"The Foundation — 450 daily","a":"#works","g":["foundation","450","daily","works"],"b":"The core daily practice of the treatise: the verse by day and night, sealed with the sixfold fanqalabū and the riḍwān."},{"t":"Morning & Evening — the ten ḥasbiyas","a":"#works","g":["morning","evening","hasbiya","ten"],"b":"A threefold morning and evening litany built around ten repetitions of the ḥasbiya formula."},{"t":"Sustenance — Kāfī, Ghanī, Fattāḥ","a":"#works","g":["rizq","sustenance","kafi","ghani","fattah","money","provision"],"b":"A dedicated work for provision, cycling three names by their abjad values."},{"t":"Ṣalāt al-Fatḥ wa'l-Qurb — Ibn Mashīsh","a":"#works","g":["mashishiyya","salat","fath","qurb","prayer","ibn","mashish"],"b":"The Prayer of Opening and Nearness attributed to Ibn Mashīsh, given here in full."},{"t":"Letters & the Four Elements","a":"#letter-elements","g":["letter","element","fire","air","water","earth","nature","huruf"],"b":"Every Arabic letter carries one of four elements and a paired nature — the same four courses the Forge can turn a square through."},{"t":"The Ādāb — conditions before opening any of this","a":"#adab-list","g":["adab","ethics","conditions","etiquette","purity","before"],"b":"Six conditions the masters set before working with any square: purity, sincerity, patience, and licit intent above all."},{"t":"The Sealed Chamber","a":"#works","g":["sword","sealed","withheld","closed","chamber"],"b":"What this edition deliberately withholds — the sword-work of the original, studied here only as arithmetic, never as operation."},{"t":"The Wird — daily counter","a":"#wird","g":["wird","counter","tally","dhikr","count","milestone"],"b":"A tapable dial for nine of the treatise's counts, ringing at every hundred — your total stays on your device alone."},{"t":"al-Lawḥ al-Jalīl — The Great Plate","a":"#plate","g":["plate","lawh","grand","poster","great"],"b":"Every wafq of the treatise gathered on a single printable plate, ringed by the Ninety-Nine Names, total abjad 36,808."},{"t":"The Grand Wafq of the Ninety-Nine Names","a":"#names-wafq-mount","g":["99","ninety","nine","names","grand","wafq","allah","box"],"b":"One hundred boxes — Allah and each of the Ninety-Nine Names — printable on its own beneath the Great Plate."},{"t":"Printing a talisman","a":"#plate","g":["print","download","svg","poster","paper"],"b":"The Great Plate and the Grand Wafq of the Names each carry their own print button — every other square is for study on screen."},{"t":"Your location stays private","a":"#hours","g":["privacy","location","tracking","private","never","sent"],"b":"Sunrise and sunset are computed on your device the moment you allow location access — nothing is ever transmitted anywhere."},{"t":"Support the work","a":"#support","g":["support","donate","paypal","sadaqa","gift"],"b":"This edition is offered free; a voluntary gift of any size is received with gratitude, no account or tracking required."},{"t":"The Taṣḥīḥāt — five corrected slips","a":"#tashihat","g":["errata","correction","mistake","translation","slip","tashih"],"b":"Five places where the English translation drifted from the Arabic original, each resolved here by direct abjad arithmetic."}];
+  function esc(s){ return String(s).replace(/&/g,'&').replace(/</g,'<').replace(/>/g,'>'); }
+  function norm(s){ return String(s).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,''); }
+  function score(entry, words){
+    var s=0, title=norm(entry.t), blurb=norm(entry.b);
+    for(var k=0;k<words.length;k++){
+      var w=words[k]; if(!w) continue;
+      if(title.indexOf(w)!==-1) s+=3;
+      for(var j=0;j<entry.g.length;j++){ var g=entry.g[j]; if(g===w) s+=2.5; else if(g.indexOf(w)===0||w.indexOf(g)===0) s+=1.2; }
+      if(blurb.indexOf(w)!==-1) s+=0.6;
+    }
+    return s;
+  }
+  function search(q){
+    var words = norm(q).split(/\s+/).filter(Boolean);
+    if(!words.length) return [];
+    var scored = KB.map(function(e){ return {e:e,s:score(e,words)}; }).filter(function(x){return x.s>0;});
+    scored.sort(function(a,b){return b.s-a.s;});
+    return scored.slice(0,6).map(function(x){return x.e;});
+  }
+  var fab = document.createElement('button');
+  fab.id='asst-fab'; fab.setAttribute('aria-label','Search the treatise'); fab.innerHTML='⌕';
+  var panel = document.createElement('div'); panel.id='asst-panel';
+  panel.innerHTML = '<div class="asst-head"><span>SEARCH THE TREATISE</span><button id="asst-close" aria-label="Close">×</button></div>'+
+    '<input id="asst-input" type="text" placeholder="a square, a name, an hour, print, adab…" autocomplete="off">'+
+    '<div id="asst-chips"></div><div id="asst-results"></div>';
+  document.body.appendChild(fab);
+  document.body.appendChild(panel);
+  var chipsWrap = panel.querySelector('#asst-chips');
+  var CHIPS = ['Seven Seals','Grand Wafq of Names','Sunrise & Sunset','Print a Talisman','Adab','Great Plate','Custom Square'];
+  CHIPS.forEach(function(c){
+    var b=document.createElement('button'); b.type='button'; b.className='asst-chip'; b.textContent=c;
+    b.addEventListener('click', function(){ input.value=c; runSearch(); input.focus(); });
+    chipsWrap.appendChild(b);
+  });
+  var input = panel.querySelector('#asst-input');
+  var results = panel.querySelector('#asst-results');
+  function render(list, q){
+    results.innerHTML='';
+    if(!q) return;
+    if(!list.length){ results.innerHTML = '<p class="asst-empty">Nothing matched — try a planet, a name, or a section like wird or plate.</p>'; return; }
+    list.forEach(function(e){
+      var card = document.createElement('button');
+      card.type='button'; card.className='asst-result';
+      card.innerHTML = '<b>'+esc(e.t)+'</b><span>'+esc(e.b)+'</span>';
+      card.addEventListener('click', function(){ go(e); });
+      results.appendChild(card);
+    });
+  }
+  function go(e){
+    var target = document.querySelector(e.a);
+    panel.classList.remove('open');
+    if(target){
+      target.scrollIntoView({behavior:'smooth', block:'start'});
+      target.classList.add('asst-glow');
+      setTimeout(function(){ target.classList.remove('asst-glow'); }, 1800);
+    }
+  }
+  function runSearch(){ render(search(input.value), input.value.trim()); }
+  input.addEventListener('input', runSearch);
+  input.addEventListener('keydown', function(ev){ if(ev.key==='Enter'){ var list=search(input.value); if(list[0]) go(list[0]); } });
+  fab.addEventListener('click', function(){ panel.classList.toggle('open'); if(panel.classList.contains('open')) setTimeout(function(){ input.focus(); },50); });
+  panel.querySelector('#asst-close').addEventListener('click', function(){ panel.classList.remove('open'); });
+  document.addEventListener('keydown', function(ev){
+    if(ev.key==='Escape'){ panel.classList.remove('open'); return; }
+    if(ev.key==='/'){
+      var ae=document.activeElement, tag=ae&&ae.tagName;
+      if(tag==='INPUT'||tag==='TEXTAREA'||(ae&&ae.isContentEditable)) return;
+      ev.preventDefault();
+      panel.classList.add('open');
+      setTimeout(function(){ input.focus(); },50);
+    }
+  });
+})();
+</script>
+<script>(function(){try{var sections=document.querySelectorAll("section");if(!("IntersectionObserver" in window)){sections.forEach(function(s){s.classList.add("reveal","in");});return;}sections.forEach(function(s){s.classList.add("reveal");});var io=new IntersectionObserver(function(entries){entries.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}});},{threshold:0});sections.forEach(function(s){io.observe(s);});var nav=document.querySelector("nav.top");if(nav){window.addEventListener("scroll",function(){nav.classList.toggle("scrolled",window.scrollY>18);},{passive:true});}}catch(e){}})();</script><script>(function(){try{document.querySelectorAll(".ar,.artext,.bismillah,.verse").forEach(function(el){if(!el.getAttribute("lang"))el.setAttribute("lang","ar");});}catch(e){}})();</script><canvas id="sky-canvas" style="position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none;transition:opacity 1s ease;"></canvas><script>(function(){const canvas=document.getElementById("sky-canvas");if(!canvas)return;const ctx=canvas.getContext("2d");let w,h,stars=[],shooting=[];function resize(){w=canvas.width=window.innerWidth;h=canvas.height=window.innerHeight;}window.addEventListener("resize",resize);resize();const STAR_COUNT=140;for(let i=0;i<STAR_COUNT;i++){stars.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.3+0.2,phase:Math.random()*Math.PI*2,speed:0.5+Math.random()*1.5});}function maybeSpawn(){if(Math.random()<0.004&&shooting.length<2){const startX=Math.random()*w*0.7;const startY=Math.random()*h*0.3;const angle=Math.PI/4+Math.random()*0.3;shooting.push({x:startX,y:startY,angle:angle,len:0,maxLen:120+Math.random()*80,speed:8+Math.random()*4,life:1});}}function draw(){ctx.clearRect(0,0,w,h);const t=Date.now()/1000;for(const s of stars){const tw=0.5+0.5*Math.sin(t*s.speed+s.phase);ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);ctx.fillStyle="rgba(244,236,216,"+(0.25+0.65*tw)+")";ctx.fill();}maybeSpawn();for(let i=shooting.length-1;i>=0;i--){const sh=shooting[i];sh.len+=sh.speed;sh.life-=0.012;const ex=sh.x+Math.cos(sh.angle)*sh.len;const ey=sh.y+Math.sin(sh.angle)*sh.len;const bl=Math.max(0,sh.len-sh.maxLen);const sx=sh.x+Math.cos(sh.angle)*bl;const sy=sh.y+Math.sin(sh.angle)*bl;const grad=ctx.createLinearGradient(sx,sy,ex,ey);grad.addColorStop(0,"rgba(232,184,79,0)");grad.addColorStop(1,"rgba(244,236,216,"+Math.max(0,sh.life)+")");ctx.strokeStyle=grad;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();if(sh.life<=0||sh.len>sh.maxLen+300)shooting.splice(i,1);}requestAnimationFrame(draw);}draw();})();</script><script>(function(){const el=document.getElementById("ribbon-hijri");if(!el)return;try{const f=new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"long",year:"numeric"});let hs=f.format(new Date());if(!/AH\s*$/i.test(hs))hs+=" AH";el.textContent=hs;}catch(e){}})();</script>
+<script>
+(function(){
+  var pb = document.getElementById('progressBar');
+  function updateProgress(){
+    if(!pb) return;
+    var h = document.documentElement;
+    var scrollTop = h.scrollTop || document.body.scrollTop;
+    var scrollHeight = (h.scrollHeight||document.body.scrollHeight) - h.clientHeight;
+    var pct = scrollHeight > 0 ? (scrollTop/scrollHeight)*100 : 0;
+    pb.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, {passive:true});
+  updateProgress();
+
+  var nav = document.querySelector('nav.top');
+  function updateNavShadow(){
+    if(!nav) return;
+    if(window.scrollY > 40) nav.classList.add('scrolled'); else nav.classList.remove('scrolled');
+  }
+  window.addEventListener('scroll', updateNavShadow, {passive:true});
+  updateNavShadow();
+
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia && window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  var glow = document.getElementById('cursorGlow');
+  if(glow && fine && !reduce){
+    document.addEventListener('mousemove', function(e){
+      glow.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px) translate(-50%,-50%)';
+      glow.style.opacity = '1';
+    }, {passive:true});
+    document.addEventListener('mouseleave', function(){ glow.style.opacity = '0'; });
+  } else if(glow){
+    glow.style.display = 'none';
+  }
+
+  if(fine && !reduce){
+    document.addEventListener('mousemove', function(e){
+      var el = e.target.closest ? e.target.closest('.card') : null;
+      if(!el) return;
+      var r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, {passive:true});
+  }
+
+  var sections = [].slice.call(document.querySelectorAll('section[id], header[id]'));
+  var links = [].slice.call(document.querySelectorAll('nav.top a.lnk'));
+  function linkFor(id){
+    for(var i=0;i<links.length;i++){ if(links[i].getAttribute('href') === '#'+id) return links[i]; }
+    return null;
+  }
+  if('IntersectionObserver' in window && sections.length){
+    var spy = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){
+          links.forEach(function(l){ l.classList.remove('active'); });
+          var l = linkFor(en.target.id);
+          if(l) l.classList.add('active');
         }
-        
-        // تهيئة التطبيق بعد التحقق من كلمة السر
-        function initializeApp() {
-            // تعيين تاريخ اليوم كتاريخ افتراضي للفاتورة
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById('invoiceDate').value = today;
-            
-            // إضافة مستمعي الأحداث
-            setupEventListeners();
-            
-            // تحديث قائمة الديون
-            updateDebtsList();
-        }
-        
-        // إعداد مستمعي الأحداث
-        function setupEventListeners() {
-            // تبديل التبويبات
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.addEventListener('click', function() {
-                    const tabId = this.getAttribute('data-tab');
-                    switchTab(tabId);
-                });
-            });
-            
-            // إضافة منتج جديد
-            document.getElementById('addProductBtn').addEventListener('click', addProductRow);
-            
-            // حذف منتج
-            document.addEventListener('click', function(e) {
-                if (e.target.classList.contains('delete-btn') || e.target.closest('.delete-btn')) {
-                    const row = e.target.closest('tr');
-                    if (document.querySelectorAll('#productsTableBody tr').length > 1) {
-                        row.remove();
-                        calculateInvoiceTotal();
-                    }
-                }
-            });
-            
-            // تحديث المجموع عند تغيير الكمية أو السعر
-            document.addEventListener('input', function(e) {
-                if (e.target.classList.contains('product-price') || 
-                    e.target.classList.contains('product-quantity')) {
-                    updateProductTotal(e.target);
-                    calculateInvoiceTotal();
-                }
-            });
-            
-            // إنشاء الفاتورة
-            document.getElementById('createInvoiceBtn').addEventListener('click', createInvoice);
-            
-            // معاينة الفاتورة
-            document.getElementById('previewInvoiceBtn').addEventListener('click', previewInvoice);
-            
-            // حفظ الفاتورة
-            document.getElementById('saveInvoiceBtn').addEventListener('click', saveInvoice);
-            
-            // مشاركة الفاتورة
-            document.getElementById('shareInvoiceBtn').addEventListener('click', shareInvoice);
-            
-            // العودة للإنشاء
-            document.getElementById('backToCreateBtn').addEventListener('click', function() {
-                switchTab('create-invoice');
-            });
-            
-            // الحاسبة
-            document.querySelectorAll('.calc-btn').forEach(button => {
-                button.addEventListener('click', function() {
-                    const value = this.getAttribute('data-value');
-                    handleCalcButton(value);
-                });
-            });
-        }
-        
-        // تبديل التبويبات
-        function switchTab(tabId) {
-            // إخفاء جميع المحتويات
-            document.querySelectorAll('.tab-content').forEach(content => {
-                content.classList.remove('active');
-            });
-            
-            // إزالة النشاط من جميع التبويبات
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.classList.remove('active');
-            });
-            
-            // إظهار المحتوى المحدد
-            document.getElementById(tabId).classList.add('active');
-            
-            // تفعيل التبويب المحدد
-            document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
-        }
-        
-        // إضافة صف منتج جديد
-        function addProductRow() {
-            const tableBody = document.getElementById('productsTableBody');
-            const newRow = document.createElement('tr');
-            
-            newRow.innerHTML = `
-                <td><input type="text" class="product-name" placeholder="اسم المنتج"></td>
-                <td><input type="number" class="product-price" placeholder="السعر" min="0"></td>
-                <td><input type="number" class="product-quantity" placeholder="الكمية" min="1" value="1"></td>
-                <td class="product-total">0</td>
-                <td><button class="delete-btn"><i class="fas fa-trash"></i></button></td>
-            `;
-            
-            tableBody.appendChild(newRow);
-        }
-        
-        // تحديث المجموع للمنتج
-        function updateProductTotal(input) {
-            const row = input.closest('tr');
-            const price = parseFloat(row.querySelector('.product-price').value) || 0;
-            const quantity = parseInt(row.querySelector('.product-quantity').value) || 0;
-            const total = price * quantity;
-            
-            row.querySelector('.product-total').textContent = total.toFixed(2);
-        }
-        
-        // حساب المجموع الكلي للفاتورة
-        function calculateInvoiceTotal() {
-            let total = 0;
-            document.querySelectorAll('.product-total').forEach(cell => {
-                total += parseFloat(cell.textContent) || 0;
-            });
-            
-            return total;
-        }
-        
-        // إنشاء الفاتورة
-        function createInvoice() {
-            // التحقق من صحة البيانات
-            const storeName = document.getElementById('storeName').value;
-            const customerName = document.getElementById('customerName').value;
-            
-            if (!storeName || !customerName) {
-                alert('يرجى ملء بيانات المحل والزبون');
-                return;
-            }
-            
-            // جمع بيانات المنتجات
-            const products = [];
-            let hasProducts = false;
-            
-            document.querySelectorAll('#productsTableBody tr').forEach(row => {
-                const name = row.querySelector('.product-name').value;
-                const price = parseFloat(row.querySelector('.product-price').value) || 0;
-                const quantity = parseInt(row.querySelector('.product-quantity').value) || 0;
-                
-                if (name && price > 0 && quantity > 0) {
-                    products.push({
-                        name: name,
-                        price: price,
-                        quantity: quantity,
-                        total: price * quantity
-                    });
-                    hasProducts = true;
-                }
-            });
-            
-            if (!hasProducts) {
-                alert('يرجى إضافة منتجات صالحة للفاتورة');
-                return;
-            }
-            
-            // جمع بيانات الفاتورة
-            const invoiceType = document.querySelector('input[name="invoiceType"]:checked').value;
-            const totalAmount = calculateInvoiceTotal();
-            
-            currentInvoice = {
-                id: Date.now().toString(),
-                storeName: storeName,
-                storeAddress: document.getElementById('storeAddress').value,
-                storePhone: document.getElementById('storePhone').value,
-                customerName: customerName,
-                customerPhone: document.getElementById('customerPhone').value,
-                invoiceDate: document.getElementById('invoiceDate').value,
-                invoiceType: invoiceType,
-                products: products,
-                totalAmount: totalAmount,
-                paymentMethod: invoiceType === 'نقدي' ? 'نقدي' : 'دين',
-                paid: invoiceType === 'نقدي',
-                createdAt: new Date().toISOString()
-            };
-            
-            // عرض معاينة الفاتورة
-            previewInvoice();
-        }
-        
-        // معاينة الفاتورة
-        function previewInvoice() {
-            if (!currentInvoice) {
-                alert('يرجى إنشاء فاتورة أولاً');
-                return;
-            }
-            
-            // تحديث بيانات المعاينة
-            document.getElementById('previewStoreName').textContent = currentInvoice.storeName;
-            document.getElementById('previewStoreAddress').textContent = currentInvoice.storeAddress;
-            document.getElementById('previewStorePhone').textContent = currentInvoice.storePhone;
-            document.getElementById('previewCustomerName').textContent = currentInvoice.customerName;
-            document.getElementById('previewCustomerPhone').textContent = currentInvoice.customerPhone;
-            document.getElementById('previewInvoiceDate').textContent = currentInvoice.invoiceDate;
-            document.getElementById('previewInvoiceType').textContent = currentInvoice.invoiceType;
-            document.getElementById('previewTotalAmount').textContent = currentInvoice.totalAmount.toFixed(2);
-            document.getElementById('previewPaymentMethod').textContent = currentInvoice.paymentMethod;
-            
-            // إظهار أو إخفاء ملاحظة الدين
-            const creditNote = document.getElementById('creditNote');
-            if (currentInvoice.invoiceType === 'دين') {
-                creditNote.style.display = 'block';
-            } else {
-                creditNote.style.display = 'none';
-            }
-            
-            // تحديث جدول المنتجات في المعاينة
-            const previewTableBody = document.getElementById('previewProductsTableBody');
-            previewTableBody.innerHTML = '';
-            
-            currentInvoice.products.forEach(product => {
-                const row = document.createElement('tr');
-                row.innerHTML = `
-                    <td>${product.name}</td>
-                    <td>${product.price.toFixed(2)}</td>
-                    <td>${product.quantity}</td>
-                    <td>${product.total.toFixed(2)}</td>
-                `;
-                previewTableBody.appendChild(row);
-            });
-            
-            // الانتقال إلى تبويب المعاينة
-            switchTab('invoice-preview');
-        }
-        
-        // حفظ الفاتورة
-        function saveInvoice() {
-            if (!currentInvoice) return;
-            
-            // إضافة الفاتورة إلى القائمة
-            invoices.push(currentInvoice);
-            localStorage.setItem('invoices', JSON.stringify(invoices));
-            
-            // إذا كانت فاتورة دين، تحديث قائمة الديون
-            if (currentInvoice.invoiceType === 'دين') {
-                updateDebtsList();
-            }
-            
-            alert('تم حفظ الفاتورة بنجاح!');
-            
-            // تصدير الفاتورة كصورة
-            exportInvoiceAsImage();
-        }
-        
-        // مشاركة الفاتورة
-        function shareInvoice() {
-            if (!currentInvoice) return;
-            
-            // في بيئة الويب، نستخدم Web Share API إذا كان متاحًا
-            if (navigator.share) {
-                // تصدير الفاتورة كصورة أولاً
-                exportInvoiceAsImage().then(() => {
-                    // في هذا المثال، سنشارك نصًا بسيطًا
-                    navigator.share({
-                        title: `فاتورة ${currentInvoice.storeName}`,
-                        text: `فاتورة من ${currentInvoice.storeName} بمبلغ ${currentInvoice.totalAmount} أوقية`,
-                    })
-                    .then(() => console.log('تمت المشاركة بنجاح'))
-                    .catch(error => console.log('خطأ في المشاركة:', error));
-                });
-            } else {
-                alert('ميزة المشاركة غير مدعومة في هذا المتصفح. يمكنك حفظ الصورة ومشاركتها يدويًا.');
-            }
-        }
-        
-        // تصدير الفاتورة كصورة
-        function exportInvoiceAsImage() {
-            const invoiceElement = document.getElementById('invoicePreview');
-            
-            return html2canvas(invoiceElement).then(canvas => {
-                // تحويل Canvas إلى صورة
-                const image = canvas.toDataURL('image/png');
-                
-                // إنشاء رابط تحميل
-                const link = document.createElement('a');
-                link.download = `فاتورة-${currentInvoice.storeName}-${currentInvoice.invoiceDate}.png`;
-                link.href = image;
-                link.click();
-            });
-        }
-        
-        // تحديث قائمة الديون
-        function updateDebtsList() {
-            const debtsList = document.getElementById('debtsList');
-            debtsList.innerHTML = '';
-            
-            const creditInvoices = invoices.filter(invoice => 
-                invoice.invoiceType === 'دين'
-            );
-            
-            if (creditInvoices.length === 0) {
-                debtsList.innerHTML = '<li class="debt-item">لا توجد فواتير دين حالياً</li>';
-                return;
-            }
-            
-            creditInvoices.forEach(invoice => {
-                const debtItem = document.createElement('li');
-                debtItem.className = `debt-item ${invoice.paid ? 'debt-paid' : ''}`;
-                
-                if (invoice.paid) {
-                    debtItem.innerHTML = `
-                        <div>
-                            <strong>${invoice.customerName}</strong>
-                            <p>${invoice.invoiceDate} - ${invoice.totalAmount.toFixed(2)} أوقية</p>
-                        </div>
-                        <div class="paid-indicator">
-                            <i class="fas fa-check-circle"></i> تم التسديد
-                        </div>
-                    `;
-                } else {
-                    debtItem.innerHTML = `
-                        <div>
-                            <strong>${invoice.customerName}</strong>
-                            <p>${invoice.invoiceDate} - ${invoice.totalAmount.toFixed(2)} أوقية</p>
-                        </div>
-                        <div>
-                            <button class="btn btn-success mark-paid-btn" data-id="${invoice.id}">
-                                <i class="fas fa-check"></i> تسديد
-                            </button>
-                        </div>
-                    `;
-                }
-                
-                debtsList.appendChild(debtItem);
-            });
-            
-            // إضافة مستمعي الأحداث لأزرار التسديد
-            document.querySelectorAll('.mark-paid-btn').forEach(button => {
-                button.addEventListener('click', function() {
-                    const invoiceId = this.getAttribute('data-id');
-                    markInvoiceAsPaid(invoiceId);
-                });
-            });
-        }
-        
-        // تعليم الفاتورة كمستوفاة
-        function markInvoiceAsPaid(invoiceId) {
-            const invoiceIndex = invoices.findIndex(invoice => invoice.id === invoiceId);
-            
-            if (invoiceIndex !== -1) {
-                invoices[invoiceIndex].paid = true;
-                localStorage.setItem('invoices', JSON.stringify(invoices));
-                updateDebtsList();
-                alert('تم تسديد الدين بنجاح!');
-            }
-        }
-        
-        // معالجة أزرار الحاسبة
-        function handleCalcButton(value) {
-            if (value === 'C') {
-                // مسح الكل
-                calcValue = '0';
-                calcWaitingForOperand = false;
-                calcOperator = null;
-            } else if (value === 'CE') {
-                // مسح الإدخال
-                calcValue = '0';
-            } else if (value === '=') {
-                // حساب النتيجة
-                if (calcOperator && !calcWaitingForOperand) {
-                    const result = calculate(parseFloat(calcValue), calcOperator);
-                    calcValue = String(result);
-                    calcOperator = null;
-                    calcWaitingForOperand = true;
-                }
-            } else if (['+', '-', '*', '/'].includes(value)) {
-                // معالجة العمليات
-                if (calcOperator && !calcWaitingForOperand) {
-                    const result = calculate(parseFloat(calcValue), calcOperator);
-                    calcValue = String(result);
-                }
-                
-                calcOperator = value;
-                calcWaitingForOperand = true;
-            } else {
-                // إدخال الأرقام
-                if (calcWaitingForOperand) {
-                    calcValue = value;
-                    calcWaitingForOperand = false;
-                } else {
-                    calcValue = calcValue === '0' ? value : calcValue + value;
-                }
-            }
-            
-            document.getElementById('calcDisplay').textContent = calcValue;
-        }
-        
-        // إجراء العمليات الحسابية
-        function calculate(operand, operator) {
-            const previousOperand = parseFloat(calcValue);
-            
-            switch (operator) {
-                case '+':
-                    return previousOperand + operand;
-                case '-':
-                    return previousOperand - operand;
-                case '*':
-                    return previousOperand * operand;
-                case '/':
-                    return previousOperand / operand;
-                default:
-                    return operand;
-            }
-        }
-    </script>
+      });
+    }, {rootMargin:'-45% 0px -50% 0px', threshold:0});
+    sections.forEach(function(s){ spy.observe(s); });
+  }
+
+  var revealTargets = [].slice.call(document.querySelectorAll(
+    'section > .container > .eyebrow, section > .container > .sec-title, section > .container > .sec-sub, .card, .planetcard, .work'
+  ));
+  revealTargets.forEach(function(el){ el.classList.add('reveal'); });
+  if('IntersectionObserver' in window){
+    var ro = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting){ en.target.classList.add('in'); ro.unobserve(en.target); }
+      });
+    }, {threshold:0.12});
+    revealTargets.forEach(function(el){ ro.observe(el); });
+  } else {
+    revealTargets.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  var canvas = document.getElementById('embersCanvas');
+  if(canvas && !reduce){
+    var ctx = canvas.getContext('2d');
+    var W, H, DPR = Math.min(window.devicePixelRatio||1, 2);
+    var isMobile = window.innerWidth < 700;
+    var count = isMobile ? 16 : 32;
+    var particles = [];
+    function resize(){
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = W*DPR; canvas.height = H*DPR;
+      canvas.style.width = W+'px'; canvas.style.height = H+'px';
+      ctx.setTransform(DPR,0,0,DPR,0,0);
+    }
+    function makeParticle(){
+      return {
+        x: Math.random()*W,
+        y: H + Math.random()*40,
+        r: 0.6 + Math.random()*1.8,
+        vy: 0.18 + Math.random()*0.35,
+        vx: (Math.random()-0.5)*0.25,
+        a: 0.15 + Math.random()*0.45,
+        hue: Math.random() < 0.5 ? '232,115,79' : '232,184,79'
+      };
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    for(var i=0;i<count;i++){ var p = makeParticle(); p.y = Math.random()*H; particles.push(p); }
+    function frame(){
+      ctx.clearRect(0,0,W,H);
+      particles.forEach(function(p){
+        p.y -= p.vy; p.x += p.vx;
+        if(p.y < -10){ var np = makeParticle(); p.x=np.x;p.y=np.y;p.r=np.r;p.vy=np.vy;p.vx=np.vx;p.a=np.a;p.hue=np.hue; }
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba('+p.hue+','+p.a+')';
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+        ctx.fill();
+      });
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  } else if(canvas){
+    canvas.style.display = 'none';
+  }
+})();
+</script>
+
+<script>
+(function(){
+  var backdrop = document.getElementById('lightboxBackdrop');
+  if(!backdrop) return;
+  var current=null, originalParent=null, originalNext=null;
+  function closeZoom(){
+    if(current){
+      current.classList.remove('zoomed');
+      if(originalParent){ originalParent.insertBefore(current, originalNext); }
+      current=null; originalParent=null; originalNext=null;
+    }
+    backdrop.classList.remove('show');
+    document.body.classList.remove('lightbox-open');
+  }
+  document.addEventListener('click', function(e){
+    var z = e.target.closest ? e.target.closest('.zoomable') : null;
+    if(z){
+      if(z.classList.contains('zoomed')){ closeZoom(); }
+      else{
+        if(current) closeZoom();
+        originalParent = z.parentNode;
+        originalNext = z.nextSibling;
+        document.body.appendChild(z);
+        z.classList.add('zoomed');
+        current = z;
+        backdrop.classList.add('show');
+        document.body.classList.add('lightbox-open');
+      }
+      return;
+    }
+    if(e.target === backdrop){ closeZoom(); }
+  });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeZoom(); });
+})();
+</script>
 </body>
 </html>
+ 
