@@ -3,217 +3,156 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>استوديو المدوّن - اقرأ الخبر وسجّل فيديو</title>
+<title>Aje ajmar</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
-  :root{ --bg:#0a0a0a; --card:#161616; --line:#333; --gold:#ffe600; --ink:#fff; --muted:#aaa; --green:#22c55e; --red:#ef4444; }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Segoe UI',Tahoma,sans-serif;background:var(--bg);color:var(--ink);padding:12px 12px 100px;display:flex;justify-content:center}
-  .wrap{width:100%;max-width:640px}
-  h1{text-align:center;color:var(--gold);font-size:20px;text-shadow:0 0 15px var(--gold)}
-  .sub{text-align:center;color:var(--muted);font-size:12px;margin:4px 0 14px}
-  .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
-  .box h2{font-size:14px;color:var(--gold);margin-bottom:10px}
-  label{font-size:12px;font-weight:700;color:#ddd;display:block;margin-bottom:5px}
-  input,textarea,select{width:100%;background:#222;border:2px solid var(--line);color:#fff;padding:11px 12px;border-radius:10px;font:inherit;font-size:14px;margin-bottom:10px}
-  textarea{min-height:110px;line-height:1.9}
-  input:focus,textarea:focus{outline:none;border-color:var(--gold)}
-  /* مربع القراءة - الملقن */
-  .teleprompter{ background:#000; border:3px solid var(--gold); border-radius:14px; padding:14px; max-height:320px; overflow-y:auto; margin-bottom:12px; }
-  .teleprompter .t-title{ font-size:12px; color:var(--gold); font-weight:900; margin-bottom:10px; text-align:center; }
-  .tele-line{ font-size:22px; font-weight:800; line-height:2; padding:10px 12px; border-radius:10px; color:#ccc; border:1px solid transparent; }
-  .tele-line.active{ background:var(--gold); color:#000; border-color:#fff; box-shadow:0 0 20px var(--gold); font-size:26px; }
-  .tele-line.done{ color:#666; }
-  .tele-controls{ display:flex; gap:8px; margin-top:8px; }
-  .btn{ padding:12px; border:none; border-radius:11px; font:inherit; font-size:14px; font-weight:900; cursor:pointer; flex:1; }
-  .btn-gold{background:var(--gold);color:#000}
-  .btn-green{background:var(--green);color:#fff}
-  .btn-red{background:var(--red);color:#fff}
-  .btn-dark{background:#333;color:#fff}
-  .btn-big{width:100%;padding:15px;font-size:16px;margin-bottom:8px}
-  .preview-wrap{background:#000;border:2px solid var(--gold);border-radius:14px;overflow:hidden}
-  canvas{width:100%;display:block}
-  .hint{font-size:12px;color:var(--muted);line-height:1.8;text-align:center}
-  .status{ text-align:center; font-weight:900; padding:10px; border-radius:10px; margin:10px 0; }
-  .status.rec{ background:rgba(239,68,68,.2); color:#ff6b6b; border:1px solid var(--red); animation:blink 1s infinite; }
-  @keyframes blink{ 50%{opacity:.5} }
-  input[type=range]{padding:0;accent-color:var(--gold)}
-  .mic-ok{color:var(--green);font-weight:900}
+*{box-sizing:border-box}body{background:#021533;font-family:Cairo,sans-serif;padding:12px;color:#fff;margin:0}
+.box{max-width:900px;margin:auto;display:flex;gap:12px;flex-wrap:wrap}
+.a{flex:1;min-width:260px;background:#081a33;padding:16px;border-radius:16px;border:1px solid #164a6b}
+.b{flex:1.5;min-width:320px;background:#04122a;padding:12px;border-radius:16px;text-align:center;border:1px solid #164a6b}
+label{display:block;font-size:13px;margin:10px 0 4px;color:#b8d0e8}
+input{width:100%;padding:10px;border-radius:10px;border:1px solid #164a6b;background:#04122a;color:#fff;font-family:Cairo,sans-serif}
+button{width:100%;padding:12px;border:none;border-radius:30px;font-weight:900;font-family:Cairo,sans-serif;margin-top:10px;cursor:pointer}
+.p1{background:#00e5ff;color:#021533}.p2{background:#0e3a5a;color:#fff;border:1px solid #00e5ff}
+canvas{width:100%;max-width:560px;aspect-ratio:1/1;border-radius:12px}
+.count{font-size:12px;color:#7a9bbf;text-align:left;margin-top:3px}.count b{color:#00e5ff}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <h1>🎙️ استوديو المدوّن</h1>
-  <div class="sub">الصق خبر فيسبوك + صورة الخبر + اقرأ بصوتك = فيديو جاهز للفيسبوك</div>
-
-  <div class="box">
-    <h2>1️⃣ الصق نص الخبر من فيسبوك</h2>
-    <textarea id="textInput" placeholder="الصق هنا نص الخبر الذي وجدته على فيسبوك... كل سطر في سطر وحده">عاجل
-وصلت كمية جديدة من المواد اليوم
-العمل مستمر في ورشة البنيان
-تابعونا للمزيد من الأخبار</textarea>
-    <h2>2️⃣ صورة الخبر</h2>
-    <input type="file" id="imgInput" accept="image/*">
-    <label>حجم خط الفيديو: <span id="fontVal" style="color:var(--gold)">110</span></label>
-    <input type="range" id="fontSize" min="30" max="220" value="110">
-    <label>سرعة كل سطر (ثواني للقراءة)</label>
-    <input type="number" id="lineTime" value="4" step="0.5" min="2">
-  </div>
-
-  <!-- مربع القراءة -->
-  <div class="box" style="border-color:var(--gold)">
-    <h2>📖 مربع القراءة — اقرأ منه أثناء التسجيل</h2>
-    <div class="teleprompter" id="teleprompter">
-      <div class="t-title">⬇️ اقرأ من هنا، لا تحتاج هاتف آخر ولا ورقة ⬇️</div>
-      <div id="teleLines"></div>
-    </div>
-    <div class="tele-controls">
-      <button class="btn btn-dark" id="prevLine">⬆️ السطر السابق</button>
-      <button class="btn btn-gold" id="nextLine">السطر التالي ⬇️</button>
-    </div>
-    <div class="hint">السطر الأصفر هو الذي تقرأه الآن. اضغط "السطر التالي" عندما تنتهي من قراءته، أو اتركه يتحرك تلقائياً.</div>
-  </div>
-
-  <div class="box">
-    <h2>3️⃣ التسجيل</h2>
-    <button class="btn btn-dark btn-big" id="micBtn">🎤 1 - اسمح للميكروفون أولاً (اضغط هنا)</button>
-    <div id="micStatus" class="hint">لم يتم تفعيل الميكروفون بعد</div>
-    <div id="recStatus" class="status" style="display:none">🔴 يتم التسجيل الآن... اقرأ من المربع الأصفر</div>
-    <button class="btn btn-green btn-big" id="recordBtn">⏺️ 2 - ابدأ تسجيل الفيديو واقرأ الخبر</button>
-    <button class="btn btn-red btn-big" id="stopBtn">⏹️ إيقاف وحفظ الفيديو</button>
-    <button class="btn btn-dark btn-big" id="previewBtn">▶️ معاينة بدون تسجيل</button>
-  </div>
-
-  <div class="preview-wrap"><canvas id="canvas" width="1080" height="1350"></canvas></div>
-  <div class="hint" id="status" style="margin-top:8px">جاهز. الصق الخبر، ضع الصورة، اسمح للميكروفون، ثم سجّل.</div>
+<div class="box">
+<div class="a">
+<h3 style="color:#00e5ff;margin:0 0 6px">محرر أجه آجمار</h3>
+<label>نص الخبر (السطر الأول أبيض والباقي أزرق)</label>
+<input id="fullText" value="رئيس الجمهوريه يتوجه الي تركيا ويودع من قبل وزير الداخلية" maxlength="110">
+<div class="count">عدد الحروف: <b id="cnt">0</b> / 110</div>
+<label>شعار الصفحة - يظهر في الأعلى على اليمين فقط</label><input type="file" id="logoUp" accept="image/*">
+<label>الهاتف</label><input id="phoneText" value="26361821">
+<label>صورة الحدث</label><input type="file" id="imgUp" accept="image/*">
+<button class="p1" onclick="save('png')">تحميل PNG</button>
+<button class="p2" onclick="save('jpg')">تحميل JPG</button>
 </div>
-
+<div class="b"><h4 style="color:#00e5ff;margin:4px 0 10px">المعاينة</h4><canvas id="c" width="1600" height="1600"></canvas></div>
+</div>
 <script>
-const canvas=document.getElementById("canvas"), ctx=canvas.getContext("2d");
-let img=null, playing=false, recording=false, startTime=0, rafId=null;
-let recorder=null, chunks=[], micStream=null, audioCtx=null;
-let currentIdx=0, autoMode=true;
-const $=id=>document.getElementById(id);
+const W=1600,H=1600,CY='#00e5ff';
+let cv=document.getElementById('c'),x=cv.getContext('2d'),up=null,logoImg=null;
+let ft=document.getElementById('fullText'),ph=document.getElementById('phoneText'),cnt=document.getElementById('cnt');
 
-$("fontSize").oninput=()=>{ $("fontVal").textContent=$("fontSize").value; draw(performance.now()); };
-$("imgInput").onchange=e=>{
-  const f=e.target.files[0]; if(!f) return;
-  const im=new Image(); im.onload=()=>{ img=im; draw(performance.now()); }; im.src=URL.createObjectURL(f);
-};
-function getLines(){ return $("textInput").value.split("\n").map(s=>s.trim()).filter(s=>s); }
-function renderTele(){
-  const lines=getLines();
-  $("teleLines").innerHTML=lines.map((l,i)=>`<div class="tele-line ${i===currentIdx?'active':i<currentIdx?'done':''}" onclick="jumpTo(${i})">${l}</div>`).join("");
-  const el=document.querySelector(".tele-line.active");
-  if(el) el.scrollIntoView({behavior:"smooth",block:"center"});
-}
-window.jumpTo=(i)=>{ currentIdx=i; renderTele(); draw(performance.now()); };
-$("textInput").addEventListener("input",()=>{ currentIdx=0; renderTele(); draw(performance.now()); });
-$("nextLine").onclick=()=>{ const l=getLines(); if(currentIdx<l.length-1){ currentIdx++; renderTele(); draw(performance.now()); } };
-$("prevLine").onclick=()=>{ if(currentIdx>0){ currentIdx--; renderTele(); draw(performance.now()); } };
-renderTele();
+function rr(a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.lineTo(a+w-r,b);x.quadraticCurveTo(a+w,b,a+w,b+r);x.lineTo(a+w,b+h-r);x.quadraticCurveTo(a+w,b+h,a+w-r,b+h);x.lineTo(a+r,b+h);x.quadraticCurveTo(a,b+h,a,b+h-r);x.lineTo(a,b+r);x.quadraticCurveTo(a,b,a+r,b);x.closePath();}
+function glow(c,b){x.shadowColor=c;x.shadowBlur=b;}
+function noGlow(){x.shadowBlur=0;x.shadowColor='transparent';}
 
-// الميكروفون
-$("micBtn").onclick=async()=>{
-  try{
-    micStream=await navigator.mediaDevices.getUserMedia({audio:true});
-    $("micStatus").innerHTML='<span class="mic-ok">✅ الميكروفون يعمل. صوتك سيُسجّل مع الفيديو.</span>';
-  }catch(e){ alert("لم يسمح بالميكروفون. اضغط السماح في المتصفح."); }
-};
+function person(cx,cy,s){
+  let g=x.createLinearGradient(0,cy-s/2,0,cy+s/2);g.addColorStop(0,'#35e0ff');g.addColorStop(1,'#00a9e8');
+  x.fillStyle=g;
+  x.beginPath();x.arc(cx,cy-s*0.2,s*0.26,0,Math.PI*2);x.fill();
+  x.beginPath();x.moveTo(cx-s*0.5,cy+s*0.5);
+  x.bezierCurveTo(cx-s*0.5,cy+s*0.12,cx-s*0.3,cy+s*0.1,cx,cy+s*0.1);
+  x.bezierCurveTo(cx+s*0.3,cy+s*0.1,cx+s*0.5,cy+s*0.12,cx+s*0.5,cy+s*0.5);
+  x.closePath();x.fill();
+}
+function logoTopRight(){
+  let s=130, cx=W-85, cy=85;
+  if(logoImg){
+    let r=s/2;
+    x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();
+    let m=Math.min(logoImg.width,logoImg.height);
+    x.drawImage(logoImg,(logoImg.width-m)/2,(logoImg.height-m)/2,m,m,cx-r,cy-r,s,s);
+    x.restore();
+    x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.strokeStyle=CY;x.lineWidth=4;x.stroke();
+  }else{
+    person(cx,cy,s);
+    x.beginPath();x.arc(cx,cy,s/2,0,Math.PI*2);x.strokeStyle=CY;x.lineWidth=4;x.stroke();
+  }
+}
+function circleIcon(cx,cy){
+  x.beginPath();x.arc(cx,cy,35,0,Math.PI*2);
+  x.fillStyle='rgba(0,229,255,0.12)';x.fill();
+  x.save();glow(CY,10);x.strokeStyle=CY;x.lineWidth=3;x.stroke();x.restore();
+}
+function iconFB(cx,cy){circleIcon(cx,cy);x.fillStyle='#fff';x.font='900 50px Cairo, Arial, sans-serif';x.textAlign='center';x.textBaseline='middle';x.direction='ltr';x.fillText('f',cx+2,cy+6);}
+function iconIG(cx,cy){circleIcon(cx,cy);x.strokeStyle='#fff';x.lineWidth=3.5;rr(cx-16,cy-16,32,32,9);x.stroke();x.beginPath();x.arc(cx,cy,7.5,0,Math.PI*2);x.stroke();x.fillStyle='#fff';x.beginPath();x.arc(cx+10,cy-10,2.4,0,Math.PI*2);x.fill();}
+function iconYT(cx,cy){circleIcon(cx,cy);x.fillStyle='#fff';rr(cx-21,cy-15,42,30,9);x.fill();x.fillStyle='#0a3a5e';x.beginPath();x.moveTo(cx-6,cy-8);x.lineTo(cx+9,cy);x.lineTo(cx-6,cy+8);x.closePath();x.fill();}
+function iconTT(cx,cy){
+  circleIcon(cx,cy);x.lineCap='round';x.lineJoin='round';
+  function note(dx,dy,c){x.strokeStyle=c;x.lineWidth=5.5;x.beginPath();x.moveTo(cx+4+dx,cy-17+dy);x.lineTo(cx+4+dx,cy+8+dy);x.stroke();x.beginPath();x.arc(cx-3+dx,cy+9+dy,7.5,0,Math.PI*2);x.stroke();x.beginPath();x.moveTo(cx+4+dx,cy-17+dy);x.quadraticCurveTo(cx+6+dx,cy-8+dy,cx+16+dx,cy-8+dy);x.stroke();}
+  note(-2,1,'#00e5ff');note(0,0,'#fff');x.lineCap='butt';
+}
+function trace(pts,dotEnd){
+  x.save();x.strokeStyle='rgba(0,229,255,0.45)';x.lineWidth=2;glow(CY,8);x.beginPath();x.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)x.lineTo(pts[i][0],pts[i][1]);x.stroke();
+  x.fillStyle=CY;[pts[0],pts[pts.length-1]].forEach((p,i)=>{if(i==0||dotEnd){x.beginPath();x.arc(p[0],p[1],4,0,Math.PI*2);x.fill();}});x.restore();
+}
+function wrap(text,maxW,fs){
+  x.font='900 '+fs+'px Cairo, sans-serif';
+  let words=text.split(/\s+/).filter(Boolean),lines=[],cur='';
+  for(let w of words){let t=cur?cur+' '+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w;}else cur=t;}
+  if(cur)lines.push(cur);return lines;
+}
+function draw(){
+  x.clearRect(0,0,W,H);
+  let raw=ft.value.slice(0,110);if(ft.value!==raw)ft.value=raw;cnt.textContent=raw.length;
+  let g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#071c3f');g.addColorStop(1,'#020b20');
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.save();x.strokeStyle='rgba(0,229,255,0.06)';x.lineWidth=1;
+  for(let i=0;i<=W;i+=50){x.beginPath();x.moveTo(i,0);x.lineTo(i,H);x.stroke();x.beginPath();x.moveTo(0,i);x.lineTo(W,i);x.stroke();}
+  x.restore();
+  trace([[32,300],[32,1000]],true);trace([[52,420],[52,560],[34,580]],true);trace([[10,1180],[10,1420]],true);
+  trace([[1568,330],[1568,1000]],true);trace([[1548,430],[1548,640],[1566,660]],true);trace([[1590,1150],[1590,1400]],true);
+  trace([[30,1370],[110,1370],[150,1410],[420,1410]],true);trace([[1570,1360],[1480,1360],[1440,1400],[1250,1400]],true);
+  trace([[40,120],[100,120],[140,80]],true);trace([[1560,120],[1520,120],[1490,160]],true);
+  x.save();glow(CY,12);x.strokeStyle='rgba(0,229,255,0.5)';x.lineWidth=3;rr(8,8,W-16,H-16,26);x.stroke();x.restore();
 
-function wrapText(text,maxW,fs){
-  ctx.font=`900 ${fs}px 'Segoe UI',Tahoma,sans-serif`;
-  const words=text.split(" "); let lines=[],cur="";
-  for(let w of words){ let t=cur?cur+" "+w:w; if(ctx.measureText(t).width>maxW && cur){ lines.push(cur); cur=w; } else cur=t; }
-  if(cur) lines.push(cur); return lines;
-}
-function draw(now){
-  const W=canvas.width,H=canvas.height;
-  ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H);
-  if(img){
-    const s=Math.max(W/img.width,H/img.height), w=img.width*s,h=img.height*s;
-    ctx.drawImage(img,(W-w)/2,(H-h)/2,w,h);
-    ctx.fillStyle="rgba(0,0,0,0.35)"; ctx.fillRect(0,0,W,H);
-  } else {
-    ctx.fillStyle="#111"; ctx.fillRect(0,0,W,H);
-    ctx.fillStyle="#ffe600"; ctx.font="900 70px Tahoma"; ctx.textAlign="center"; ctx.fillText("أضف صورة الخبر",W/2,H/2);
+  // صورة الحدث - بدون إطار - مساحة أكبر - من فوق خالص
+  let ix=10,iy=10,iw=1580,ih=1118;
+  x.save();
+  x.beginPath();x.rect(ix,iy,iw,ih);x.clip();
+  if(up){let ia=up.width/up.height,ba=iw/ih,dw,dh,ox,oy;if(ia>ba){dh=ih;dw=ih*ia;ox=ix+(iw-dw)/2;oy=iy;}else{dw=iw;dh=iw/ia;ox=ix;oy=iy+(ih-dh)/2;}x.drawImage(up,ox,oy,dw,dh);}
+  else{x.fillStyle='#0a2440';x.fillRect(ix,iy,iw,ih);x.font='900 46px Cairo, sans-serif';x.fillStyle='#7a9bbf';x.textAlign='center';x.textBaseline='middle';x.direction='rtl';x.fillText('ارفع صورة الحدث',ix+iw/2,iy+ih/2);}
+  x.restore();
+  x.save();noGlow();x.strokeStyle='rgba(0,229,255,0.25)';x.lineWidth=0.5;x.strokeRect(ix,iy,iw,ih);x.restore();
+
+  // شعار الصفحة فقط في الأعلى على اليمين - الزاوية 90
+  logoTopRight();
+
+  // لوحة الخبر - مستطيل عادي - بدون خط هندسي
+  let nx=28,ny=1132,nw=1544,nh=313;
+  x.save();rr(nx,ny,nw,nh,16);
+  let ng=x.createLinearGradient(0,ny,0,ny+nh);ng.addColorStop(0,'#061836');ng.addColorStop(1,'#04122c');
+  x.fillStyle=ng;x.fill();glow(CY,10);x.strokeStyle='rgba(0,229,255,0.7)';x.lineWidth=2.5;x.stroke();x.restore();
+
+  let h1=raw.trim(),fs=92,lines=[];
+  if(h1){for(fs=92;fs>=56;fs-=4){lines=wrap(h1,1380,fs);if(lines.length<=2)break;}
+    if(lines.length>3){lines=lines.slice(0,3);}
+    let lh=fs*1.28,top=ny+(nh-lines.length*lh)/2+lh/2+4;
+    x.font='900 '+fs+'px Cairo, sans-serif';x.direction='rtl';x.textAlign='center';x.textBaseline='middle';
+    lines.forEach((l,i)=>{
+      x.save();
+      if(i==0){x.fillStyle='#fff';glow('rgba(255,255,255,0.35)',6);}
+      else{let tg=x.createLinearGradient(300,0,1300,0);tg.addColorStop(0,'#1ea8ff');tg.addColorStop(1,'#10c0ff');x.fillStyle=tg;}
+      x.fillText(l,W/2,top+i*lh);x.restore();
+    });
   }
-  const lines=getLines(); if(!lines.length) return;
-  // تحديث السطر الحالي تلقائياً أثناء التسجيل
-  if(playing){
-    const lineTime=parseFloat($("lineTime").value)||4;
-    const elapsed=(now-startTime)/1000;
-    const idx=Math.min(Math.floor(elapsed/lineTime), lines.length-1);
-    if(idx!==currentIdx){ currentIdx=idx; renderTele(); }
-    if(elapsed>=lines.length*lineTime){ stopRecording(); return; }
-  }
-  const text=lines[currentIdx]||lines[0];
-  const fs=parseInt($("fontSize").value);
-  const wrapped=wrapText(text,W-100,fs);
-  const lineH=fs*1.25, boxH=wrapped.length*lineH+60, boxY=H/2-boxH/2;
-  ctx.fillStyle="rgba(0,0,0,0.70)"; ctx.fillRect(0,boxY,W,boxH);
-  // وميض أصفر مضيء يخطر
-  let alpha=1;
-  const t=now/1000; alpha=(Math.sin(t*6)>0)?1:0.55;
-  ctx.save(); ctx.globalAlpha=alpha; ctx.textAlign="center"; ctx.textBaseline="middle";
-  ctx.font=`900 ${fs}px 'Segoe UI',Tahoma,sans-serif`;
-  ctx.shadowColor="#ffe600"; ctx.shadowBlur=45; ctx.lineWidth=fs/10; ctx.strokeStyle="#000";
-  wrapped.forEach((ln,i)=>{
-    const y=H/2-(wrapped.length-1)*lineH/2+i*lineH;
-    ctx.strokeText(ln,W/2,y);
-    ctx.fillStyle="#ffe600"; ctx.fillText(ln,W/2,y);
-    ctx.shadowBlur=15; ctx.fillStyle="#ffff99"; ctx.fillText(ln,W/2,y);
-  });
-  ctx.restore();
-  ctx.fillStyle="#ff0000"; ctx.fillRect(0,0,W,90);
-  ctx.fillStyle="#fff"; ctx.font="900 60px Tahoma"; ctx.textAlign="center"; ctx.fillText("● خبر عاجل",W/2,62);
-  if(playing){
-    const total=lines.length*(parseFloat($("lineTime").value)||4);
-    const p=((now-startTime)/1000)/total;
-    ctx.fillStyle="#ffe600"; ctx.fillRect(0,H-14,W*Math.min(p,1),14);
-  }
+
+  // الشريط السفلي - بدون اسم - فقط أيقونات + هاتف
+  x.save();rr(50,1470,1500,100,50);x.fillStyle='rgba(2,10,29,.96)';x.fill();glow(CY,14);x.strokeStyle=CY;x.lineWidth=3;x.stroke();x.restore();
+  let cy=1520;
+  iconFB(187,cy);iconIG(289,cy);iconYT(390,cy);iconTT(490,cy);
+  x.font='900 46px Cairo, sans-serif';x.direction='ltr';x.textAlign='center';x.textBaseline='middle';
+  x.save();glow(CY,10);x.fillStyle='#35dcff';x.fillText(ph.value||'26361821',1390,cy+2);x.restore();
 }
-function loop(now){ if(!playing) return; draw(now); rafId=requestAnimationFrame(loop); }
-function startSession(isRec){
-  if(!getLines().length){ alert("الصق نص الخبر أولاً"); return; }
-  if(isRec && !micStream){ alert("اضغط أولاً: اسمح للميكروفون"); return; }
-  playing=true; recording=isRec; currentIdx=0; renderTele(); startTime=performance.now();
-  if(isRec){
-    chunks=[];
-    const canvasStream=canvas.captureStream(30);
-    // دمج صوت الميكروفون مع الفيديو
-    audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    const src=audioCtx.createMediaStreamSource(micStream);
-    const dest=audioCtx.createMediaStreamDestination();
-    src.connect(dest);
-    const combined=new MediaStream([...canvasStream.getVideoTracks(), ...dest.stream.getAudioTracks()]);
-    recorder=new MediaRecorder(combined,{mimeType:'video/webm;codecs=vp9'});
-    recorder.ondataavailable=e=>{ if(e.data.size) chunks.push(e.data); };
-    recorder.onstop=()=>{
-      const blob=new Blob(chunks,{type:'video/webm'});
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement("a"); a.href=url; a.download="khabar-facebook.webm"; a.click();
-      $("status").textContent="✅ تم حفظ الفيديو. انشره الآن على فيسبوك.";
-    };
-    recorder.start();
-    $("recStatus").style.display="block";
-    $("status").textContent="🔴 يسجّل الآن... اقرأ من المربع الأصفر بصوتك";
-  } else {
-    $("status").textContent="▶️ معاينة فقط، بدون تسجيل صوت";
-  }
-  cancelAnimationFrame(rafId); rafId=requestAnimationFrame(loop);
+function loadImg(id,cb){document.getElementById(id).addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=ev=>{let im=new Image();im.onload=()=>{cb(im);draw();};im.src=ev.target.result;};r.readAsDataURL(f);});}
+loadImg('imgUp',im=>up=im);loadImg('logoUp',im=>logoImg=im);
+[ft,ph].forEach(e=>e.addEventListener('input',draw));
+function save(t){
+  draw();
+  let mime=t==='png'?'image/png':'image/jpeg';
+  cv.toBlob(b=>{let a=document.createElement('a');a.download='aje_ajmar.'+t;a.href=URL.createObjectURL(b);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);},mime,0.95);
 }
-function stopRecording(){
-  if(!playing && !recording) return;
-  playing=false; cancelAnimationFrame(rafId);
-  $("recStatus").style.display="none";
-  if(recorder && recorder.state!=="inactive") recorder.stop();
-  recording=false;
-  draw(performance.now());
-}
-$("recordBtn").onclick=()=>startSession(true);
-$("previewBtn").onclick=()=>startSession(false);
-$("stopBtn").onclick=()=>stopRecording();
-draw(performance.now());
+(async()=>{
+  draw();
+  try{await Promise.all([document.fonts.load('900 80px Cairo','أجه آجمار'),document.fonts.load('800 44px Cairo','Aje ajmar 0123')]);}catch(e){}
+  draw();
+})();
 </script>
 </body>
 </html>
