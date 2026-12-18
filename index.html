@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<title>Aje ajmar - استوديو V6</title>
+<title>Aje ajmar - استوديو V7</title>
 <style>
 *{box-sizing:border-box}
 body{background:#021533;font-family:system-ui,Tahoma,Arial,sans-serif;padding:10px;color:#fff;margin:0}
@@ -37,6 +37,9 @@ canvas{display:block;margin:auto;max-width:100%;max-height:38vh;border-radius:12
 textarea{width:100%;min-height:120px;padding:10px;border-radius:10px;border:1px solid #164a6b;background:#04122a;color:#35dcff;font-family:inherit;font-size:14px;direction:rtl}
 .bar{height:8px;background:#04122a;border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;width:0;background:#00e5ff;transition:width .3s}
 </style>
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+<script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fix-webm-duration@1.0.6/fix-webm-duration.min.js"></script>
 </head>
 <body>
 <div class="box">
@@ -113,14 +116,15 @@ textarea{width:100%;min-height:120px;padding:10px;border-radius:10px;border:1px 
 </select>
 <label>دقة التعرف</label>
 <select id="capModel">
-<option value="Xenova/whisper-base">متوسطة - أسرع (≈80MB مرة واحدة)</option>
+<option value="Xenova/whisper-base">متوسطة - مناسبة للهاتف (≈80MB مرة واحدة)</option>
+<option value="Xenova/whisper-tiny">سريعة جدًا - أقل دقة (≈40MB)</option>
 <option value="Xenova/whisper-small">عالية - أبطأ (≈250MB مرة واحدة)</option>
 </select>
 <button class="b4" id="btnCap">🎙️ استخراج الكلام من الفيديو / الصوت</button>
 <div class="bar"><i id="capBar"></i></div>
 <label>النص المستخرج - يمكنك تصحيحه (البداية | النهاية | الكلام)</label>
 <textarea id="capText" placeholder="0.0 | 3.2 | هنا يظهر الكلام بعد الاستخراج"></textarea>
-<div class="note">يعمل داخل المتصفح بلا اشتراك ولا دفع. في التصوير المباشر يكتب الكلام لحظيًا من الميكروفون (Chrome).</div>
+<div class="note">إذا لم تضغط الزر، يستخرج الكلام تلقائيًا عند بدء التسجيل. يعمل داخل المتصفح بلا اشتراك ولا دفع. في التصوير المباشر يكتب الكلام لحظيًا من الميكروفون (Chrome).</div>
 <div class="chk"><input type="checkbox" id="optIntro" checked><span>بداية الفيديو بالشعار</span></div>
 <div class="chk"><input type="checkbox" id="optBreak" checked><span>🔴 شارة «عاجل» وشريط أخبار متحرك</span></div>
 </div>
@@ -556,6 +560,11 @@ $('btnStart').addEventListener('click',async()=>{
   if(phase!=='idle') return;
   if(mode==='upload'&&!videoReady&&!img){ setStatus('err','⚠️ ارفع الفيديو أو الصورة أولاً'); return; }
   if(mode==='live'&&!camReady){ setStatus('err','⚠️ شغّل الكاميرا أولاً'); return; }
+  if(mode==='upload'&&$('optCap').checked&&!caps.length&&((videoReady&&!img)||(img&&audioReady))){
+    $('btnStart').disabled=true;
+    try{ await transcribe(); }catch(err){ setStatus('err','⚠️ الكتابة لم تنجح: '+(err.message||err)+' - سيستمر التسجيل بدونها'); await sleep(1500); }
+    $('btnStart').disabled=false;
+  }
   phase='countdown';
   try{
     ensureAudio(); await actx.resume();
@@ -600,8 +609,15 @@ $('btnStart').addEventListener('click',async()=>{
       if(!chunks.length){ setStatus('err','⚠️ لم يتم التسجيل - حاول في Chrome'); return; }
       let blob=new Blob(chunks,{type:recMime||'video/webm'});
       let finalMime=recMime||'video/webm';
+      const durMs=Date.now()-startTime-pausedTotal;
+      try{
+        blob=await toWhatsAppMp4(blob,finalMime); finalMime='video/mp4';
+      }catch(err){
+        console.warn(err);
+        if(finalMime.includes('webm')&&window.ysFixWebmDuration){ try{ blob=await ysFixWebmDuration(blob,durMs,{logger:false}); }catch(e){} }
+      }
       window._lastBlob=blob; window._lastMime=finalMime;
-      setStatus('ok','✅ تم التسجيل ('+(blob.size/1048576).toFixed(1)+' MB) - اضغط تحميل - يعمل بدون نت');
+      setStatus('ok','✅ الفيديو جاهز ('+(blob.size/1048576).toFixed(1)+' MB) - اضغط تحميل'+(finalMime.includes('mp4')?' - يُرسل كاملًا في واتساب':''));
       $('btnDownload').classList.remove('hid');
     };
     recorder.start(500);
@@ -647,6 +663,35 @@ $('btnDownload').addEventListener('click',()=>{
   a.download=(mode==='live'?'aje_live_':'aje_ajmar_')+Date.now()+'.'+ext; a.click();
   setStatus('ok','✅ تم التحميل');
 });
+// ===== تحويل الفيديو إلى MP4 قياسي حتى يصل كاملًا في واتساب =====
+let ffmpeg=null;
+async function loadFF(){
+  if(ffmpeg) return ffmpeg;
+  if(!window.FFmpegWASM||!window.FFmpegUtil) throw new Error('محوّل الفيديو غير متاح');
+  const {FFmpeg}=FFmpegWASM, {toBlobURL}=FFmpegUtil;
+  const f=new FFmpeg();
+  await f.load({
+    classWorkerURL: await toBlobURL('https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/814.ffmpeg.js','text/javascript'),
+    coreURL: await toBlobURL('https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js','text/javascript'),
+    wasmURL: await toBlobURL('https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm','application/wasm')
+  });
+  f.on('progress',({progress})=>{ if(progress>0&&progress<=1) setStatus('busy','⏳ تجهيز الفيديو لواتساب '+Math.round(progress*100)+'%'); });
+  ffmpeg=f; return f;
+}
+async function toWhatsAppMp4(blob,mime){
+  setStatus('busy','⏳ تجهيز الفيديو لواتساب (MP4 كامل المدة)... أول مرة تحتاج إنترنت');
+  const f=await loadFF();
+  const isMp4=mime.includes('mp4'), inName=isMp4?'in.mp4':'in.webm';
+  await f.writeFile(inName,new Uint8Array(await blob.arrayBuffer()));
+  const enc=['-c:v','libx264','-preset','ultrafast','-crf','26','-pix_fmt','yuv420p','-r','25','-c:a','aac','-b:a','128k','-movflags','+faststart','out.mp4'];
+  let code=await f.exec(isMp4?['-i',inName,'-c','copy','-movflags','+faststart','out.mp4']:['-i',inName,...enc]);
+  if(code!==0&&isMp4) code=await f.exec(['-y','-i',inName,...enc]);
+  const data=await f.readFile('out.mp4');
+  try{ await f.deleteFile(inName); await f.deleteFile('out.mp4'); }catch(e){}
+  if(!data||data.length<1000) throw new Error('فشل التحويل');
+  return new Blob([data.buffer],{type:'video/mp4'});
+}
+
 // ===== الكتابة التلقائية (Whisper داخل المتصفح - مجاني) =====
 let asr=null, asrName='';
 async function getAudio16k(){
@@ -656,41 +701,48 @@ async function getAudio16k(){
   else if($('audioUp').files[0]) f=$('audioUp').files[0];
   if(!f) throw new Error('ارفع فيديو أو صوتًا أولاً');
   const buf=await f.arrayBuffer();
-  const ac=new (window.AudioContext||window.webkitAudioContext)({sampleRate:16000});
-  const ab=await ac.decodeAudioData(buf); ac.close();
-  if(ab.numberOfChannels===1) return ab.getChannelData(0);
-  const a=ab.getChannelData(0), b=ab.getChannelData(1), m=new Float32Array(a.length);
-  for(let i=0;i<a.length;i++) m[i]=(a[i]+b[i])/2; return m;
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const ac=new AC();
+  let ab;
+  try{ ab=await new Promise((res,rej)=>{ const p=ac.decodeAudioData(buf,res,rej); if(p&&p.then) p.then(res,rej); }); }
+  catch(e){ throw new Error('لا يوجد صوت مقروء في هذا الملف'); }
+  finally{ try{ac.close()}catch(e){} }
+  const len=Math.ceil(ab.duration*16000);
+  const off=new OfflineAudioContext(1,len,16000);
+  const s=off.createBufferSource(); s.buffer=ab; s.connect(off.destination); s.start();
+  const r=await off.startRendering();
+  return r.getChannelData(0);
+}
+async function transcribe(){
+  const bar=$('capBar');
+  setStatus('busy','⏳ تجهيز الصوت...'); bar.style.width='5%';
+  const audio=await getAudio16k();
+  const name=$('capModel').value;
+  if(!asr||asrName!==name){
+    setStatus('busy','⏳ تحميل نموذج التعرف على الكلام (مرة واحدة فقط ثم يُحفظ في المتصفح)...');
+    const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2/dist/transformers.min.js');
+    T.env.allowLocalModels=false;
+    asr=await T.pipeline('automatic-speech-recognition',name,{dtype:'q8',device:'wasm',progress_callback:p=>{ if(p.status==='progress'&&p.progress) bar.style.width=Math.min(90,5+p.progress*.8)+'%'; }});
+    asrName=name;
+  }
+  setStatus('busy','⏳ جاري كتابة الكلام... قد يأخذ دقيقة أو أكثر حسب طول الفيديو وقوة الهاتف');
+  bar.style.width='92%';
+  const opt={chunk_length_s:30,stride_length_s:5,return_timestamps:true,task:'transcribe'};
+  if($('capLang').value) opt.language=$('capLang').value;
+  const out=await asr(audio,opt);
+  const ch=(out.chunks&&out.chunks.length)?out.chunks:[{timestamp:[0,audio.length/16000],text:out.text||''}];
+  $('capText').value=ch.filter(c=>c.text&&c.text.trim()).map(c=>{
+    const s=c.timestamp[0]||0, e=c.timestamp[1]==null?s+4:c.timestamp[1];
+    return s.toFixed(1)+' | '+e.toFixed(1)+' | '+c.text.trim();
+  }).join('\n');
+  parseCaps(); bar.style.width='100%';
+  if(!caps.length) throw new Error('لم يُسمع كلام واضح في الفيديو');
+  setStatus('ok','✅ تمت كتابة الكلام ('+caps.length+' مقطع). صحّح النص إن لزم ثم اضغط بدء التسجيل');
 }
 $('btnCap').addEventListener('click',async()=>{
   const btn=$('btnCap'); if(btn.disabled) return; btn.disabled=true;
-  const bar=$('capBar');
-  try{
-    setStatus('busy','⏳ تجهيز الصوت...'); bar.style.width='5%';
-    const audio=await getAudio16k();
-    const name=$('capModel').value;
-    if(!asr||asrName!==name){
-      setStatus('busy','⏳ تحميل نموذج التعرف على الكلام (مرة واحدة فقط ثم يُحفظ في المتصفح)...');
-      const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.0.2');
-      T.env.allowLocalModels=false;
-      asr=await T.pipeline('automatic-speech-recognition',name,{progress_callback:p=>{ if(p.status==='progress'&&p.progress) bar.style.width=Math.min(90,5+p.progress*.8)+'%'; }});
-      asrName=name;
-    }
-    setStatus('busy','⏳ جاري كتابة الكلام... قد يأخذ دقيقة حسب طول الفيديو وقوة الهاتف');
-    bar.style.width='92%';
-    const opt={chunk_length_s:30,stride_length_s:5,return_timestamps:true,task:'transcribe'};
-    if($('capLang').value) opt.language=$('capLang').value;
-    const out=await asr(audio,opt);
-    const ch=(out.chunks||[{timestamp:[0,audio.length/16000],text:out.text}]);
-    $('capText').value=ch.filter(c=>c.text&&c.text.trim()).map(c=>{
-      const s=c.timestamp[0]||0, e=c.timestamp[1]==null?s+4:c.timestamp[1];
-      return s.toFixed(1)+' | '+e.toFixed(1)+' | '+c.text.trim();
-    }).join('\n');
-    parseCaps(); bar.style.width='100%';
-    setStatus('ok','✅ تمت كتابة الكلام ('+caps.length+' مقطع). صحّح النص إن لزم ثم اضغط بدء التسجيل');
-  }catch(err){
-    setStatus('err','⚠️ تعذر استخراج الكلام: '+(err.message||err)+'<br>جرّب Chrome على الحاسوب أو الهاتف، وتأكد من الإنترنت لأول تحميل');
-  }
+  try{ await transcribe(); }
+  catch(err){ setStatus('err','⚠️ تعذر استخراج الكلام: '+(err.message||err)+'<br>افتح الصفحة في Chrome (ليس داخل واتساب) مع اتصال إنترنت لأول مرة'); }
   btn.disabled=false;
 });
 // كتابة لحظية في التصوير المباشر (Chrome)
